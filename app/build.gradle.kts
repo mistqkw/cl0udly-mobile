@@ -18,7 +18,12 @@ android {
         versionCode = 7
         versionName = "0.0.2 beta-2"
         // -Pabi=armeabi-v7a: a build for 32-bit phones without proot, it only connects to a computer
-        ndk { abiFilters += (findProperty("abi") as String? ?: "arm64-v8a") }
+        // -Puniversal: one APK with every ABI (the default build is arm64 only, where proot lives)
+        ndk {
+            abiFilters += if (findProperty("universal") != null)
+                listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            else listOf(findProperty("abi") as String? ?: "arm64-v8a")
+        }
     }
 
     // targetSdk 28: see above; not an error for an APK outside Play

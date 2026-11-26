@@ -8,7 +8,7 @@ import java.io.File
 /** One slice of context: what it is and how many tokens it takes. */
 data class CtxPart(val key: String, val label: String, val tokens: Long)
 
-/** What fills the model's window in this chat, like /context in Claude Code. */
+/** What fills the model's window in this chat. */
 data class ContextInfo(
     val window: Long,
     val used: Long,

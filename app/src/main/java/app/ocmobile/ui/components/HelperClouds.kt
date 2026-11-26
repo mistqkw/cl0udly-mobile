@@ -145,7 +145,11 @@ object HelperView {
  */
 @Composable
 fun HelperClouds(sessionId: String) {
-    val runs = rememberHelperRuns(sessionId)
+    val all = rememberHelperRuns(sessionId)
+    // A helper cloud lives only while that helper is actually working or waiting on an OK.
+    // The moment its own run finishes (done or failed), it disappears — the result is already
+    // in the transcript, so there is nothing to keep above the input.
+    val runs = all.filter { it.status == "asking" || it.status == "working" }
     // your team waits here too: each sub-agent that's on and not busy right now sits as a still cloud
     @Suppress("UNUSED_VARIABLE") val added = Team.justAdded   // a new sub-agent redraws the row
     val busy = runs.filter { it.status == "working" || it.status == "asking" }.map { it.agent }.toSet()

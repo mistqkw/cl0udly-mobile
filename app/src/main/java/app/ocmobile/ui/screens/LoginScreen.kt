@@ -89,7 +89,7 @@ fun LoginScreen(nav: Nav) {
     LaunchedEffect(Unit) { shown = true }
     fun leave() { Graph.prefs.loginSeen = true; if (!nav.pop()) nav.root(Route.Home) }
 
-    // Like in Claude: one main path and a couple of sign-in options, no technical details.
+    // One main path and a couple of sign-in options, no technical details.
     Column(Modifier.fillMaxSize().screenBackdrop("LoginScreen1").statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp)) {
         Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) { IconBtn(Ic.Close, { leave() }) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {

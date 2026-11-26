@@ -79,7 +79,7 @@ import kotlin.math.sin
 private enum class Talk { Idle, Listening, Thinking, Speaking }
 
 /**
- * Voice mode, like in Claude: a conversation screen. Listen (SpeechRecognizer), send to the chat,
+ * Voice mode: a conversation screen. Listen (SpeechRecognizer), send to the chat,
  * wait for the agent's reply and read it aloud (TextToSpeech), then listen again.
  * [sessionId] = null: a new chat is created with the first phrase; [onClose] gets the chat id if one appeared.
  */
@@ -194,7 +194,7 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
                 Box(Modifier.size(260.dp), contentAlignment = Alignment.Center) {
                     VoiceRing(talk, level, Modifier.fillMaxSize().tap(scale = 0.97f) {
                         when (talk) {
-                            Talk.Speaking -> { tts?.stop(); talk = Talk.Idle; listen() } // interrupt, like in Claude
+                            Talk.Speaking -> { tts?.stop(); talk = Talk.Idle; listen() } // interrupt
                             Talk.Idle -> listen()
                             Talk.Listening -> recognizer?.stopListening()
                             Talk.Thinking -> {}

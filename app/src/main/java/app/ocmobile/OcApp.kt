@@ -17,6 +17,7 @@ import app.ocmobile.data.Prefs
 import app.ocmobile.data.Scheduler
 import app.ocmobile.data.UsageTracker
 import app.ocmobile.runtime.RuntimeController
+import app.ocmobile.runtime.ServerPool
 import app.ocmobile.runtime.RuntimePaths
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,7 @@ object Graph {
     fun isPrefsReady() = ::prefs.isInitialized
     lateinit var paths: RuntimePaths
     lateinit var runtime: RuntimeController
+    lateinit var serverPool: app.ocmobile.runtime.ServerPool
     lateinit var devices: Devices
     lateinit var api: OpenCodeApi
     lateinit var events: EventHub
@@ -65,7 +67,9 @@ object Graph {
         // no local server on this phone: the tour waits for it, so go straight to the app and connect a computer
         if (!paths.localSupported) { prefs.onboarded = true; prefs.loginSeen = true }
         events = EventHub(api, runtime)
+        serverPool = ServerPool(a, paths, prefs, scope)
         chats = ChatHub(api, events, prefs)
+        serverPool.startReaper({ id -> chats.statuses.value.containsKey(id) }, { id -> chats.viewing == id })
         usage = UsageTracker(a, api, prefs, events)
         catalog = Catalog(api, prefs, events)
         events.start(scope)

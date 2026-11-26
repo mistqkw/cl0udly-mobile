@@ -44,7 +44,11 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
@@ -125,11 +129,11 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
             name to when {
                 url.startsWith("data:") -> app.ocmobile.ui.components.ViewSrc.Data(url, name)
                 url.startsWith("file:") && Graph.devices.isRemote -> app.ocmobile.ui.components.ViewSrc.Remote(Uri.parse(url).path ?: "", Graph.chats.session(m.info.sessionID)?.directory)
-                url.startsWith("file:") -> app.ocmobile.ui.components.OutFiles.host(Uri.parse(url).path ?: "")?.let { app.ocmobile.ui.components.ViewSrc.Local(it) }
+                url.startsWith("file:") -> app.ocmobile.ui.components.OutFiles.host(Uri.parse(url).path ?: "", m.info.sessionID)?.let { app.ocmobile.ui.components.ViewSrc.Local(it) }
                 else -> null
             }
         } + m.parts.filter { it.type == "text" }.mapNotNull { app.ocmobile.data.Attachments.parseAttached(it.text) }.map { (name, path) ->
-            name to path?.let { app.ocmobile.ui.components.OutFiles.host(it) }?.let { app.ocmobile.ui.components.ViewSrc.Local(it) }
+            name to path?.let { app.ocmobile.ui.components.OutFiles.host(it, m.info.sessionID) }?.let { app.ocmobile.ui.components.ViewSrc.Local(it) }
         }
     val text = m.parts.filter { it.type == "text" && it.raw.str("synthetic") != "true" }.joinToString("\n") { it.text }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -264,7 +268,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             Txt(if (look.user == "plain") "OPENCODE · " + hhmm(info.time.created) else "OpenCode", size = if (look.user == "plain") 11.sp else 13.sp, color = c.textDim, family = Oc.label, weight = if (look.reply == "card") FontWeight.Medium else null)
             if (look.reply == "card") { Spacer(Modifier.width(6.dp)); Txt(hhmm(info.time.created), size = 12.sp, color = c.textDim) }
         }
-        // Like in Claude: consecutive steps (thoughts, commands, reads) as one line "Thought, ran 2 commands ›"
+        // consecutive steps (thoughts, commands, reads) as one line "Thought, ran 2 commands ›"
         val segments = remember(parts.size, parts.fold(0) { a, p -> a * 31 + System.identityHashCode(p.raw) }) { segment(parts) }
         // the session isn't running anymore (the server stopped mid-step): don't spin the icon forever
         val busyNow = Graph.chats.statuses.collectAsState().value.containsKey(info.sessionID)
@@ -514,24 +518,35 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
     val output = state?.str("output") ?: state?.str("error") ?: ""
     val diff = state?.obj("metadata")?.str("diff")
     var open by remember { mutableStateOf(name.startsWith("todo")) }
-    val head = title ?: (name + toolSummary(input).let { if (it.isBlank()) "" else ": $it" })
+    val live = status == "running" || status == "pending"
+    // Compact tool row: verb, target in parentheses, status dot in the gutter.
+    val (verb, target) = when {
+        name == "bash" -> (if (live) "Running" else "Ran") to (title ?: toolSummary(input)).take(60)
+        name == "read" -> (if (live) "Reading" else "Read") to toolSummary(input)
+        name in EDIT_TOOLS -> (if (live) "Editing" else "Edited") to (title ?: toolSummary(input))
+        name in SEARCH_TOOLS -> (if (live) "Searching" else "Searched") to toolSummary(input)
+        name.startsWith("web") -> (if (live) "Fetching" else "Opened") to toolSummary(input)
+        name == "task" -> (if (live) "Running" else "Ran") to ("helper: " + toolSummary(input))
+        else -> name.replaceFirstChar { it.uppercase() } to (title ?: toolSummary(input))
+    }
+    val head = androidx.compose.ui.text.buildAnnotatedString {
+        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = if (live) c.text else c.textDim)) { append(verb) }
+        if (target.isNotBlank()) withStyle(androidx.compose.ui.text.SpanStyle(color = c.textDim)) { append("($target)") }
+    }
 
-    // Claude-style tool call: a quiet, compact chip rather than a loud card.
     Column(Modifier.fillMaxWidth().clip(Oc.round(10.dp)).background(c.surface)) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Ico(toolIcon(name), tint = c.textDim, size = 16.dp); Spacer(Modifier.width(10.dp))
-            Txt(head, size = 14.sp, color = c.textDim, maxLines = 1, modifier = Modifier.weight(1f)); Spacer(Modifier.width(10.dp))
+        Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (open) "Collapse" else "Expand") { open = !open }
+            .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            StatusDot(status, active = live)
+            Spacer(Modifier.width(8.dp))
+            Text(head, color = if (live) c.text else c.textDim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(6.dp))
             val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, label = "chev")
-            Ico(Ic.ChevronRight, tint = c.textDim, size = 14.dp, modifier = Modifier.rotate(rot)); Spacer(Modifier.width(8.dp))
-            when (status) {
-                "running", "pending" -> Spinner(14.dp, stroke = 1.5.dp)
-                "error" -> Ico(Ic.Warning, tint = c.danger, size = 14.dp)
-                else -> Ico(Ic.Check, tint = c.textDim, size = 14.dp)
-            }
+            Ico(Ic.ChevronRight, tint = c.textDim, size = 14.dp, modifier = Modifier.rotate(rot))
         }
         // live terminal: while a command runs its output is visible right away, without expanding
-        val live = name == "bash" && (status == "running" || status == "pending") && !open
-        AnimatedVisibility(live, enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(220))) {
+        val liveTerminal = name == "bash" && live && !open
+        AnimatedVisibility(liveTerminal, enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(220))) {
             LiveTerminal(input?.firstStr("command").orEmpty(), state?.obj("metadata")?.str("output").orEmpty())
         }
         AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(150))) {
@@ -587,7 +602,7 @@ fun PermissionCard(r: PermissionReq, directory: String?) {
     val scope = rememberCoroutineScope()
     fun reply(kind: String) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
-        scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
+        scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind, r.sessionID) } }
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Oc.round(24.dp)).background(c.surface).border(1.dp, c.border, Oc.round(24.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -605,7 +620,7 @@ fun PermissionCard(r: PermissionReq, directory: String?) {
 }
 
 /**
- * The agent's question, like in Claude: a panel in place of the input, numbered options, "Something else" and "Skip".
+ * The agent's question: a panel in place of the input, numbered options, "Something else" and "Skip".
  * A single option without multiple choice is sent at once; several questions go one after another.
  */
 @Composable
@@ -620,10 +635,10 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
     fun done() { Graph.chats.questions.value = Graph.chats.questions.value.filterNot { it.id == q.id } }
     fun submit() {
         val answers = q.questions.indices.map { i -> picked[i].toList() + listOfNotNull(custom[i].value.trim().takeIf { it.isNotEmpty() }) }
-        done(); scope.launch { runCatching { Graph.api.replyQuestion(q.id, directory, answers) } }
+        done(); scope.launch { runCatching { Graph.api.replyQuestion(q.id, directory, answers, q.sessionID) } }
     }
     fun next() { if (page < q.questions.lastIndex) page++ else submit() }
-    fun skip() { done(); scope.launch { runCatching { Graph.api.rejectQuestion(q.id, directory) } } }
+    fun skip() { done(); scope.launch { runCatching { Graph.api.rejectQuestion(q.id, directory, q.sessionID) } } }
     val typed = custom[page].value.isNotBlank()
 
     Column(
@@ -688,7 +703,7 @@ fun PermissionPanel(r: PermissionReq, directory: String?) {
     val scope = rememberCoroutineScope()
     fun reply(kind: String) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
-        scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
+        scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind, r.sessionID) } }
     }
     Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.border, Oc.round(22.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -705,7 +720,7 @@ fun PermissionPanel(r: PermissionReq, directory: String?) {
     }
 }
 
-/** An answered question in the feed, like in Claude: "Question", the question itself and the answer. */
+/** An answered question in the feed: "Question", the question itself and the answer. */
 @Composable
 private fun QuestionResult(input: JsonObject?, state: JsonObject?) {
     val c = Oc.c

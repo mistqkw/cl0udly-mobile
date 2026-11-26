@@ -176,11 +176,11 @@ private fun Float.em() = androidx.compose.ui.unit.TextUnit(this, androidx.compos
 
 private const val CODE = "md-code"
 
-/** Inline code is blue, like in Claude's app: a light blue on dark, a deeper one on light. */
+/** Inline code is blue: a light blue on dark, a deeper one on light. */
 private fun codeBlue(c: OcColors) = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF7FA8F5) else androidx.compose.ui.graphics.Color(0xFF2F64CC)
 
 /**
- * Text with `inline code` drawn as Claude draws it: a rounded frame with a faint fill behind the
+ * Text with `inline code`: a rounded frame with a faint fill behind the
  * blue word, line by line when it wraps. The frames come from the text layout, so they follow the font.
  */
 @Composable
@@ -224,7 +224,7 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
     val mono = Oc.mono
     val blocks = remember(text) { parseBlocks(text) }
     val chat = LocalChatText.current
-    // Claude: serif (unless turned off); Terminal and Desktop use their edition's font
+    // serif by default (unless turned off); Terminal and Desktop use their edition's font
     val family = Oc.reply
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         blocks.forEach { b ->

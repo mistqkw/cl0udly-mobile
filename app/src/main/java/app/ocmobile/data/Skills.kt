@@ -11,7 +11,7 @@ import java.io.File
 import java.util.zip.ZipInputStream
 
 /**
- * Skills are folders with SKILL.md in ~/.config/opencode/skills, the same format as Claude, ChatGPT and Codex:
+ * Skills are folders with SKILL.md in ~/.config/opencode/skills:
  * YAML with name and description at the top, instructions below. The agent loads a skill itself when the description fits,
  * or when the user types "/name".
  */
@@ -64,7 +64,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
     }
 
     /**
-     * Claude tolerates "description: text: with a colon" in the header, but OpenCode silently skips such a skill.
+     * Keep the description on one line without colons; OpenCode skips malformed headers.
      * Rewrite name and description in quotes, leave the other header fields and the text alone.
      */
     fun normalize(md: File) {
@@ -125,7 +125,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
     fun delete(name: String) { File(dir(), name).takeIf { it.parentFile == dir() }?.deleteRecursively(); changed() }
 
     /**
-     * Import from a file: .zip / .skill (a Claude or ChatGPT archive with one or more folders with SKILL.md)
+     * Import from a file: .zip / .skill with one or more folders containing SKILL.md
      * or a single .md. Returns the names of the added skills.
      */
     suspend fun import(ctx: Context, uri: Uri): List<String> = withContext(Dispatchers.IO) {
@@ -184,7 +184,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
     }
 
     /**
-     * Instructions from ChatGPT (a custom GPT, "Custom instructions", a project) or from a Claude project, as a skill.
+     * Instructions from a custom GPT or a project, as a skill.
      */
     fun fromInstructions(name: String, description: String, instructions: String): String =
         save(name, description.ifBlank { "Use when the user asks for ${name.replace('-', ' ')}." }, instructions)

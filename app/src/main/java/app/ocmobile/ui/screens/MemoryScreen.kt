@@ -109,7 +109,7 @@ fun MemoryScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize().screenBackdrop("MemoryScreen1")) {
         TopBar(if (more) "Memory settings" else "Memory", left = { IconBtn(Ic.Back, { if (more) more = false else nav.pop() }) }, right = {
-            // in: a memory export (Claude's zip) or .md notes; out: a zip in Download/OpenCode
+            // in: a memory zip or .md notes; out: a zip in Download/OpenCode
             IconBtn(Ic.FileUp, { importer.launch("*/*") })
             IconBtn(Ic.Download, { scope.launch { runCatching { app.ocmobile.ui.components.OutFiles.save(ctx, Memory.exportZip(ctx)) } } })
         })

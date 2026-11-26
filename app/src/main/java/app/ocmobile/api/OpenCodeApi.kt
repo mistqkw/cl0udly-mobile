@@ -34,8 +34,11 @@ import kotlin.coroutines.resumeWithException
 class ApiException(val code: Int, message: String) : IOException(message)
 
 /** REST API client for the local `opencode serve` (OpenCode 1.x). */
-class OpenCodeApi(private val prefs: Prefs) {
-    val baseUrl get() = Graph.devices.active()?.url ?: "http://127.0.0.1:${prefs.serverPort}"
+class OpenCodeApi(private val prefs: Prefs, private val portOverride: Int? = null) {
+    /** Per-chat servers are routed by the session id in the request path. Global calls use the main server. */
+    private fun portFor(path: String): Int? = portOverride
+    val baseUrl get() = Graph.devices.active()?.url
+        ?: "http://127.0.0.1:${portOverride ?: prefs.serverPort}"
     private val password get() = Graph.devices.active()?.password ?: prefs.serverPassword
     private val jsonType = "application/json".toMediaType()
 
@@ -48,8 +51,9 @@ class OpenCodeApi(private val prefs: Prefs) {
     /** SSE client: the server sends a heartbeat every 10 s, so 30 s of silence means a dropped connection and we reconnect. */
     val streamHttp: OkHttpClient = http.newBuilder().readTimeout(30, TimeUnit.SECONDS).pingInterval(20, TimeUnit.SECONDS).build()
 
-    fun request(path: String, query: Map<String, String?> = emptyMap()): Request.Builder {
-        val url = (baseUrl + path).toHttpUrl().newBuilder().apply {
+    fun request(path: String, query: Map<String, String?> = emptyMap(), port: Int? = null): Request.Builder {
+        val root = (port ?: portFor(path))?.let { "http://127.0.0.1:$it" } ?: baseUrl
+        val url = (root + path).toHttpUrl().newBuilder().apply {
             query.forEach { (k, v) -> if (v != null) addQueryParameter(k, v) }
         }.build()
         return Request.Builder().url(url).header("Authorization", Credentials.basic("opencode", password))
@@ -68,10 +72,11 @@ class OpenCodeApi(private val prefs: Prefs) {
         path: String,
         query: Map<String, String?> = emptyMap(),
         body: JsonElement? = null,
+        port: Int? = null,
     ): JsonElement? {
         val rb = body?.let { OcJson.encodeToString(JsonElement.serializer(), it).toRequestBody(jsonType) }
             ?: if (method == "GET" || method == "DELETE" && body == null) null else "{}".toRequestBody(jsonType)
-        val req = request(path, query).method(method, rb).build()
+        val req = request(path, query, port).method(method, rb).build()
         return http.newCall(req).await().use { r ->
             val text = withContext(Dispatchers.IO) { r.body.string() }
             if (!r.isSuccessful) throw ApiException(r.code, errorText(text, r.code))
@@ -90,7 +95,20 @@ class OpenCodeApi(private val prefs: Prefs) {
     // ---------- server ----------
 
     /** For readiness polling: a short timeout so a stuck request doesn't delay the next try. */
-    private val healthHttp by lazy { http.newBuilder().callTimeout(2, TimeUnit.SECONDS).build() }
+    private val healthHttp by lazy { http.newBuilder().callTimeout(10, TimeUnit.SECONDS).build() }
+
+    /**
+     * Health check for the LOCAL server only, never a selected remote device. The supervisor must
+     * not mistake a remote server's health (or lack of it) for the local process being alive.
+     */
+    suspend fun localHealthVersion(port: Int): String? = healthHttp.newCall(
+        Request.Builder().url("http://127.0.0.1:$port/global/health")
+            .header("Authorization", Credentials.basic("opencode", prefs.serverPassword)).build()
+    ).await().use { r ->
+        if (!r.isSuccessful) throw ApiException(r.code, "health ${r.code}")
+        val text = withContext(Dispatchers.IO) { r.body.string() }
+        (runCatching { OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull())?.takeIf { it.bool("healthy") == true }?.str("version")
+    }
 
     suspend fun healthVersionOrThrow(): String? = healthHttp.newCall(request("/global/health").build()).await().use { r ->
         val text = withContext(Dispatchers.IO) { r.body.string() }
@@ -220,20 +238,23 @@ class OpenCodeApi(private val prefs: Prefs) {
     suspend fun permissions(directory: String?): List<PermissionReq> =
         (call("GET", "/permission", dir(directory)) as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::parsePermission) }
 
-    suspend fun replyPermission(requestId: String, directory: String?, reply: String) {
-        call("POST", "/permission/$requestId/reply", dir(directory), buildJsonObject { put("reply", reply) })
+    suspend fun replyPermission(requestId: String, directory: String?, reply: String, sessionId: String? = null) {
+        call("POST", "/permission/$requestId/reply", dir(directory), buildJsonObject { put("reply", reply) },
+            port = sessionId?.let { runCatching { Graph.serverPool.portFor(it) }.getOrNull() })
     }
 
     suspend fun questions(directory: String?): List<QuestionReq> =
         (call("GET", "/question", dir(directory)) as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::parseQuestion) }
 
-    suspend fun replyQuestion(requestId: String, directory: String?, answers: List<List<String>>) {
+    suspend fun replyQuestion(requestId: String, directory: String?, answers: List<List<String>>, sessionId: String? = null) {
         call("POST", "/question/$requestId/reply", dir(directory), buildJsonObject {
             putJsonArray("answers") { answers.forEach { a -> add(buildJsonArray { a.forEach { add(JsonPrimitive(it)) } }) } }
-        })
+        }, port = sessionId?.let { runCatching { Graph.serverPool.portFor(it) }.getOrNull() })
     }
 
-    suspend fun rejectQuestion(requestId: String, directory: String?) { call("POST", "/question/$requestId/reject", dir(directory)) }
+    suspend fun rejectQuestion(requestId: String, directory: String?, sessionId: String? = null) {
+        call("POST", "/question/$requestId/reject", dir(directory), port = sessionId?.let { runCatching { Graph.serverPool.portFor(it) }.getOrNull() })
+    }
 
     // ---------- providers and models ----------
 

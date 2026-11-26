@@ -48,7 +48,7 @@ import app.ocmobile.ui.theme.rememberMotionEnabled
 import kotlinx.coroutines.launch
 
 /**
- * Long-press menu for a session in lists, like Claude's: a small card that pops out under the row
+ * Long-press menu for a session in lists: a small card that pops out under the row
  * (or above it near the bottom of the screen) with pin, rename, archive and delete.
  * Call it inside the row, so the menu knows where the row is.
  */

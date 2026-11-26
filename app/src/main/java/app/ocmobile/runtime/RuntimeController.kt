@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 import app.ocmobile.api.OpenCodeApi
 import app.ocmobile.data.Prefs
+import app.ocmobile.Graph
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -177,6 +178,10 @@ class RuntimeController(
 
     // ---------- run ----------
 
+    /** Health of the server actually in use: the connected PC if one is selected, else this phone. */
+    private suspend fun healthNow(port: Int): String? =
+        if (Graph.devices.isRemote) api.healthVersionOrThrow() else api.localHealthVersion(port)
+
     suspend fun supervise() = withContext(Dispatchers.IO) {
         stopRequested = false
         var failures = 0
@@ -198,29 +203,41 @@ class RuntimeController(
                 return@withContext
             }
             process = p
-            val reader = launch { runCatching { p.inputStream.bufferedReader().forEachLine { logLine(it) } } }
+            val port = (prefs.serverPort.toIntOrNull() ?: 4096)
+            val tail = ArrayDeque<String>()
+            val reader = launch {
+                runCatching {
+                    p.inputStream.bufferedReader().forEachLine { line ->
+                        logLine(line)
+                        tail.addLast(line)
+                        if (tail.size > 20) tail.removeFirst()
+                    }
+                }
+            }
             try {
                 var version: String? = null
                 val deadline = System.currentTimeMillis() + 120_000
                 while (isActive && p.isAlive && System.currentTimeMillis() < deadline && version == null) {
-                    val t0 = System.currentTimeMillis()
-                    version = try { api.healthVersionOrThrow() } catch (e: Exception) { android.util.Log.d("ocm-health", "err ${e.javaClass.simpleName} ${e.message}"); logLine("health: ${e.javaClass.simpleName} ${e.message}"); null }
-                    android.util.Log.d("ocm-health", "version=$version in ${System.currentTimeMillis() - t0}ms")
-                    if (version == null) delay(250)
+                    version = try { healthNow(port) } catch (e: Exception) { null }
+                    if (version == null) delay(300)
                 }
                 if (version != null) {
                     state.value = RuntimeState.Running(version)
                     prefs.opencodeVersion = version
                     failures = 0
                 }
-                // Watchdog: the process is alive but not answering (hung), so restart it instead of waiting forever.
+                // Watchdog: only restart a process that is still alive but truly hung. Check whichever
+                // server is in use — the connected PC, or this phone's local one — and be patient:
+                // transient slow replies while an agent is busy must not kill the server.
                 val dog = launch {
                     var bad = 0
                     while (isActive && p.isAlive) {
-                        delay(15_000)
-                        val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { api.healthVersionOrThrow() } }.isSuccess
+                        delay(30_000)
+                        val ok = runCatching {
+                            kotlinx.coroutines.withTimeout(20_000) { healthNow(port) != null }
+                        }.getOrDefault(false)
                         bad = if (ok) 0 else bad + 1
-                        if (bad >= 3) { logLine("Server stopped answering — restarting"); p.destroy(); break }
+                        if (bad >= 3) { logLine("Server did not answer — restarting"); p.destroy(); break }
                     }
                 }
                 runInterruptible { p.waitFor() }
@@ -237,7 +254,9 @@ class RuntimeController(
             val now = System.currentTimeMillis()
             if (now - windowStart > 120_000) { failures = 0; windowStart = now }
             failures++
-            state.value = RuntimeState.Crashed("Server stopped (code $code). Restarting…")
+            val reason = tail.lastOrNull { it.contains("error", true) || it.contains("EADDRINUSE", true) || it.contains("panic", true) }
+                ?.take(140) ?: "code $code"
+            state.value = RuntimeState.Crashed("Server exited ($reason). Restarting…")
             // don't give up: restart with a growing pause (up to 30 s) until the user stops the server
             delay((1500L * failures).coerceAtMost(30_000))
         }
@@ -296,17 +315,73 @@ class RuntimeController(
         p.exitValue()
     }
 
-    /** Neither python3 nor Node's libatomic is in Ubuntu Base; add both by default. */
+    /** Packages the "dev tools" action manages. apt itself only installs the ones that are missing. */
+    private val DEV_PACKAGES = listOf(
+        "git", "ripgrep", "curl", "ca-certificates", "openssh-client", "unzip", "less", "nano",
+        "build-essential", "python3", "libatomic1", "file", "jq", "wget", "gh",
+    )
+
     /**
-     * Explicit "Install dev tools" action. Node, python3 and libatomic used to download on server
-     * start, which cost 30+ MB on mobile data without asking. They are installed only here now.
+     * Which managed tools are not installed. Runs in one shell pass (backgrounded checks) so it is
+     * fast, and skips node by checking its binary directly.
      */
-    suspend fun installDevTools(onLine: (String) -> Unit): Int {
-        withContext(Dispatchers.IO) { installNode(onLine) }
-        val script = "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends " +
-            "git ripgrep curl ca-certificates openssh-client unzip less nano build-essential python3 libatomic1 && " +
-            "ln -sf /usr/bin/python3 /usr/local/bin/python"
-        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
+    suspend fun missingDevTools(): List<String> = withContext(Dispatchers.IO) {
+        val out = StringBuilder()
+        runGuest(
+            listOf("/bin/bash", "-lc", """for p in ${DEV_PACKAGES.joinToString(" ")}; do """ +
+                """dpkg-query -W -f='${'$'}{Status}' "${'$'}p" 2>/dev/null | grep -q 'install ok installed' || echo "${'$'}p"; done"""),
+            timeoutSec = 120,
+        ) { out.appendLine(it) }
+        val missing = out.lines().map { it.trim() }.filter { it in DEV_PACKAGES }.toMutableList()
+        if (!paths.host(NODE_BIN).exists() && !paths.host("/usr/local/bin/node").exists()) missing.add("node")
+        missing
+    }
+
+    /**
+     * Install only what is missing. apt-get update and the Node download/install run in parallel;
+     * apt then installs all missing packages in one pass. Returns 0 when nothing was needed.
+     */
+    suspend fun installDevTools(onLine: (String) -> Unit): Int = withContext(Dispatchers.IO) {
+        val missing = missingDevTools()
+        if (missing.isEmpty()) { onLine("All dev tools already installed"); return@withContext 0 }
+        val aptMissing = missing.filter { it != "node" }
+        val needsNode = "node" in missing
+        var nodeOk = true
+        var result = 0
+        kotlinx.coroutines.coroutineScope {
+            val nodeJob = if (needsNode) launch { nodeOk = runCatching { installNode(onLine) }.isSuccess } else null
+            // apt-get update only makes sense if we are installing something from apt
+            if (aptMissing.isNotEmpty()) {
+                onLine("Updating package lists…")
+                val rc = runGuest(listOf("/bin/bash", "-lc", "apt-get update -qq"), onLine = onLine)
+                result = if (rc == 0) {
+                    onLine("Installing: ${aptMissing.joinToString(", ")}")
+                    runGuest(
+                        listOf("/bin/bash", "-lc",
+                            "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends " +
+                                aptMissing.joinToString(" ") + " && ln -sf /usr/bin/python3 /usr/local/bin/python"),
+                        onLine = onLine,
+                    )
+                } else rc
+            }
+            nodeJob?.join()
+        }
+        if (!nodeOk && result == 0) result = -1
+        onLine(if (result == 0) "✓ Done" else "✗ Failed")
+        result
+    }
+
+    /** Upgrade all managed packages to their latest versions through apt. */
+    suspend fun updateDevTools(onLine: (String) -> Unit): Int = withContext(Dispatchers.IO) {
+        onLine("Updating package lists…")
+        val rc = runGuest(listOf("/bin/bash", "-lc", "apt-get update -qq"), onLine = onLine)
+        if (rc != 0) return@withContext rc
+        onLine("Updating dev tools…")
+        runGuest(
+            listOf("/bin/bash", "-lc", "DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade --no-install-recommends " +
+                DEV_PACKAGES.filter { it != "node" }.joinToString(" ")),
+            onLine = onLine,
+        )
     }
 
     fun resetRuntime() {

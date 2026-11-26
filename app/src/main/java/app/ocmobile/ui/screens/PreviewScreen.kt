@@ -57,7 +57,7 @@ import kotlinx.coroutines.launch
  * The app's browser. Two jobs:
  * - live preview of what the agent builds: a dev server from the environment (localhost is shared with the app)
  *   or the project's .html file through the bridge; when the agent edits files, the page reloads by itself;
- * - any web page from a chat link, like Claude's in-app browser: you browse inside, back goes back a page.
+ * - any web page from a chat link, in the app's browser: you browse inside, back goes back a page.
  * The side menu can't be pulled out here (Root turns its swipe off), so scrolling the page is never taken over.
  */
 @OptIn(FlowPreview::class)

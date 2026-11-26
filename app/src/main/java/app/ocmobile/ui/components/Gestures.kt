@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import app.ocmobile.Graph
 
 /**
- * A press like in Claude: no ripple, a slight "sink" and dimming; a long press vibrates.
+ * A press: no ripple, a slight "sink" and dimming; a long press vibrates.
  * [scale] = 1f turns off shrinking (for wide rows only the dimming stays).
  */
 @OptIn(ExperimentalFoundationApi::class)

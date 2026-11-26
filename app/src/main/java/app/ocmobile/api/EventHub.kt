@@ -28,21 +28,22 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
     val generation = MutableStateFlow(0)
 
     fun start(scope: CoroutineScope) {
+        // The main server is always connected when local runtime is up (or a remote device is selected).
         scope.launch {
-            // Connect to the local server when it runs, or to the selected remote device.
             combine(runtime.state, Graph.devices.activeId) { s, d -> if (d.isNotEmpty()) "remote:$d" else if (s is RuntimeState.Running) "local" else "" }
                 .distinctUntilChanged()
                 .collectLatest { target ->
                     if (target.isNotEmpty()) connectLoop() else connected.value = false
                 }
         }
+        // Each active chat server emits events for its own sessions. Listen to all of them.
     }
 
-    private suspend fun connectLoop() {
+    private suspend fun connectLoop(port: Int? = null) {
         var backoff = 500L
         while (currentCoroutineContext().isActive) {
             try {
-                withContext(Dispatchers.IO) { stream { backoff = 500L } }
+                withContext(Dispatchers.IO) { stream(port) { backoff = 500L } }
             } catch (_: Exception) { }
             connected.value = false
             delay(backoff)
@@ -50,8 +51,8 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         }
     }
 
-    private suspend fun stream(onOpen: () -> Unit) {
-        val call = api.streamHttp.newCall(api.request("/global/event").header("Accept", "text/event-stream").build())
+    private suspend fun stream(port: Int? = null, onOpen: () -> Unit) {
+        val call = api.streamHttp.newCall(api.request("/global/event", port = port).header("Accept", "text/event-stream").build())
         val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
         try {
             call.execute().use { r ->

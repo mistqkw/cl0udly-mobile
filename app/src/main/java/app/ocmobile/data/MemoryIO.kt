@@ -9,7 +9,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * Memory in and out: a memory export (Claude's zip or a folder of .md notes) comes in as shelves,
+ * Memory in and out: a zip or a folder of .md notes comes in as shelves,
  * the shelves go out as a zip; and the map of memory the agent gets when memory is too big to send
  * whole: each shelf with what it holds and which shelves it is linked to (the same links the graph
  * draws), so it opens only what it needs. The phone has the same file.

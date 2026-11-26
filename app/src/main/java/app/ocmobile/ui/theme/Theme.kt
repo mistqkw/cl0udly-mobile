@@ -45,7 +45,7 @@ class OcColors(
     val scrim: Color,
 )
 
-// The palette is taken from screenshots of mobile Claude: warm near-black, graphite cards,
+// The palette: warm near-black, graphite cards,
 // coral accent and blue indicators.
 val DarkColors = OcColors(
     isDark = true,
@@ -116,7 +116,7 @@ val InterFamily = FontFamily(
     Font(R.font.inter_semibold, FontWeight.Bold),
 )
 
-/** Serif for replies and headings in the Claude edition: Source Serif 4 (OFL), the closest to Claude's font. */
+/** Serif for replies and headings: Source Serif 4 (OFL). */
 val SerifFamily = FontFamily(
     Font(R.font.source_serif_regular, FontWeight.Normal),
     Font(R.font.source_serif_semibold, FontWeight.Medium),
@@ -130,14 +130,14 @@ val LocalOc = staticCompositionLocalOf { DarkColors }
 object Oc {
     val c: OcColors @Composable @ReadOnlyComposable get() = LocalOc.current
 
-    /** Headings are serif, like Claude; in "System" the system font. */
+    /** Headings are serif; in "System" the system font. */
     val edition: String @Composable @ReadOnlyComposable get() = Graph.prefs.edition
     val terminal: Boolean @Composable @ReadOnlyComposable get() = Graph.prefs.edition == "terminal"
     val desktop: Boolean @Composable @ReadOnlyComposable get() = Graph.prefs.edition == "desktop"
 
     /** The current look (palettes, fonts, message style). */
     val look: Look @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition)
-    /** The Claude frame: every look except Terminal and Desktop. */
+    /** The shared frame: every look except Terminal and Desktop. */
     val claudeLike: Boolean @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition).frame == "claude"
 
     val heading: FontFamily
@@ -155,7 +155,7 @@ object Oc {
             "messenger" -> FontFamily.Default
             else -> if (Graph.prefs.fontStyle == "default" || Graph.prefs.edition != "claude") InterFamily else FontFamily.Default
         }
-    /** Reply font: serif in Claude and Notebook. */
+    /** Reply font: serif in the serif looks. */
     val reply: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
             "claude" -> if (Graph.prefs.fontStyle == "default") SerifFamily else FontFamily.Default
@@ -168,7 +168,7 @@ object Oc {
     val mono: FontFamily
         @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "terminal" || Graph.prefs.codeFont == "mono") (if (Graph.prefs.edition == "hairline") JetBrainsMono else FontFamily.Monospace) else Oc.body
 
-    /** Corner radius: soft for Claude, restrained for desktop, square for terminal; new looks use their own multiplier. */
+    /** Corner radius: soft, restrained or square per look; new looks use their own multiplier. */
     @Composable @ReadOnlyComposable
     fun round(r: Dp): Shape = when (Graph.prefs.edition) {
         "terminal" -> RoundedCornerShape(0.dp)
@@ -202,7 +202,7 @@ fun OcTheme(content: @Composable () -> Unit) {
     val dark = when (mode) { "dark", "amoled" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     val look = Looks.of(Graph.prefs.edition)
     val colors = when (mode) { "amoled" -> amoled(look.dark); else -> if (dark) look.dark else look.light }
-    // Claude's fonts are noticeably smaller than my originals: a base factor of 0.88 taken from phone screenshots.
+    // A base factor of 0.88 keeps text compact on a phone.
     val scale = when (Graph.prefs.textSize) { "small" -> 0.8f; "large" -> 1f; else -> 0.88f }
     val ui = (Graph.prefs.uiScale.toFloatOrNull() ?: 100f) / 100f
     val d = LocalDensity.current

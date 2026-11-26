@@ -108,7 +108,7 @@ object OutFiles {
     }.distinct().joinToString("\n") { "`$it`" }
 
     /** Guest path → host file, only if it's a regular file inside the environment. */
-    fun host(guest: String): File? {
+    fun host(guest: String, sessionId: String? = null): File? {
         if (!guest.startsWith("/") || guest.contains("..")) return null
         val f = Graph.paths.host(guest)
         return f.takeIf { it.isFile && it.canonicalPath.startsWith(Graph.paths.rootfs.canonicalPath) }
@@ -175,8 +175,8 @@ private object Player {
 }
 
 /**
- * What the agent sends: pictures, videos and audio as small square tiles in a row (like Claude's
- * app shows a picture), a tap opens it; other files as cards. Long press: save or share.
+ * What the agent sends: pictures, videos and audio as small square tiles in a row,
+ * a tap opens it; other files as cards. Long press: save or share.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -190,7 +190,7 @@ fun FileCards(files: List<File>) {
     }
 }
 
-/** Side of a media tile: the size Claude's app shows a picture at. */
+/** Side of a media tile. */
 val TILE = 108.dp
 
 @Composable

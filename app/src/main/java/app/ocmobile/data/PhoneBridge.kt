@@ -285,7 +285,9 @@ object PhoneBridge {
             },
             Tool("location", "Location", "Get the phone's current location (latitude, longitude, accuracy and, when available, the address).", schema()) { location() },
             Tool("take_photo", "Camera", "Open the camera so the user takes a photo; returns the path of the saved JPEG, which you can then read.",
-                schema(emptyList(), "save_to" to ("string" to "Folder to save into (default /root/outbox/photos)"))) { a -> takePhoto(a.s("save_to") ?: "/root/outbox/photos") },
+                schema(emptyList(), "save_to" to ("string" to "Folder to save into (default /root/outbox/photos)"))) { a ->
+                takePhoto(a.s("save_to") ?: "/root/outbox/photos")
+            },
             Tool("save_to_downloads", "Downloads", "Copy a file from this environment into the phone's Downloads folder so the user can open or share it.",
                 schema(listOf("path"), "path" to ("string" to "Absolute path of the file"))) { a -> saveToDownloads(a.s("path") ?: error("path is required")) },
             Tool("open_url", "Links", "Open a link on the phone (browser or the app that handles it).",

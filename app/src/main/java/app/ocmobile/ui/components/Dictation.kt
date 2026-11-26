@@ -44,7 +44,7 @@ import app.ocmobile.ui.theme.Oc
 import kotlinx.coroutines.delay
 
 /**
- * Dictation right into the input, like in Claude: instead of the system window, a recording bar with a live wave;
+ * Dictation right into the input: instead of the system window, a recording bar with a live wave;
  * the text appears as you speak. The recognizer stops by itself after a pause, so we restart it
  * until the user taps "done" or "send".
  */

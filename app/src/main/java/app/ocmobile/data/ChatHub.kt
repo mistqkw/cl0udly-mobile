@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -102,8 +104,18 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** Child sessions of [id]: helpers the main agent started with the task tool. */
     fun children(id: String): List<Session> = all.value.values.filter { it.parentID == id }.sortedBy { it.time.created }
 
-    fun chat(id: String): Chat = chats.getOrPut(id) {
-        Chat(id, api).also { it.directory = session(id)?.directory }
+    @Volatile private var exposedChat: String? = null
+
+    /** Only the open chat's uploads exist inside the environment; the rest stay in the host vault. */
+    fun exposeChat(id: String) {
+        if (exposedChat == id) return
+        exposedChat = id
+        Graph.scope.launch(kotlinx.coroutines.Dispatchers.IO) { Attachments.expose(id) }
+    }
+
+    fun chat(id: String): Chat {
+        exposeChat(id)
+        return chats.getOrPut(id) { Chat(id, api).also { it.directory = session(id)?.directory } }
     }
 
     fun forget(id: String) { chats.remove(id) }
@@ -131,7 +143,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             }
             val (auto, manual) = perms.partition { autoAllows(it.permission) }
             permissions.value = manual
-            auto.forEach { r -> Graph.scope.launch { runCatching { api.replyPermission(r.id, session(r.sessionID)?.directory, "once") } } }
+            auto.forEach { r -> Graph.scope.launch { runCatching { api.replyPermission(r.id, session(r.sessionID)?.directory, "once", r.sessionID) } } }
             questions.value = qs
             findInterrupted(st.keys)
             statuses.value = st
@@ -147,7 +159,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     suspend fun dropIncognito(id: String) {
         val dir = session(id)?.directory
         runCatching { api.deleteSession(id, dir) }
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Attachments.deleteUploads(id) }
+        withContext(Dispatchers.IO) { Attachments.deleteUploads(id); Graph.serverPool.remove(id) }
         prefs.incognitoIds = (incognitoSet() - id).joinToString(",")
         chats.remove(id)
         all.update { it - id }
@@ -176,7 +188,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             if (undone) return@launch
             ids.forEach { id ->
                 runCatching { api.deleteSession(id, dirs[id]) }
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Attachments.deleteUploads(id) }
+                withContext(Dispatchers.IO) { Attachments.deleteUploads(id); Graph.serverPool.remove(id) }
                 forget(id)
             }
             leaving -= ids.toSet()
@@ -214,7 +226,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             }
             "session.deleted" -> p.obj("info")?.str("id")?.let { id ->
                 all.update { it - id }; publish()
-                Graph.scope.launch { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Attachments.deleteUploads(id) } }
+                Graph.scope.launch(Dispatchers.IO) { Attachments.deleteUploads(id); Graph.serverPool.remove(id) }
             }
             "session.status" -> {
                 val id = p.str("sessionID") ?: return
@@ -240,7 +252,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 // the mode already allows this: answer ourselves, don't bother the user (old sessions, agent rules)
                 if (autoAllows(r.permission)) {
                     val dir = e.directory ?: session(r.sessionID)?.directory
-                    Graph.scope.launch { runCatching { api.replyPermission(r.id, dir, "once") }.onFailure { permissions.update { l -> l.filterNot { it.id == r.id } + r } } }
+                    Graph.scope.launch { runCatching { api.replyPermission(r.id, dir, "once", r.sessionID) }.onFailure { permissions.update { l -> l.filterNot { it.id == r.id } + r } } }
                 } else permissions.update { l -> l.filterNot { it.id == r.id } + r }
             }
             "permission.replied" -> p.str("requestID")?.let { rid -> permissions.update { l -> l.filterNot { it.id == rid } } }
@@ -294,27 +306,51 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         val mem = if (memAccess != null) listOf("external_directory", "read", "edit").flatMap { perm ->
             listOf("$MEMORY_DIR/*", "$MEMORY_DIR/**").map { rule(perm, memAccess, it) }
         } else emptyList()
-        // Each chat has its own file root outside the project directory. Deny every chat's root, then
-        // allow only this session's own root (the last matching rule wins).
-        val isolation = if (sessionId == null || Graph.devices.isRemote) emptyList() else {
-            val own = Attachments.chatRoot(sessionId)
+        // These rules are for regular chats only. Code sessions work in their own project directory
+        // (often /root/work), so denying shared paths there would break them.
+        val chatDir = sessionId?.let { session(it)?.directory ?: chats[it]?.directory }
+        val localChat = !Graph.devices.isRemote && chatDir?.let { it == CHAT_DIR || it.startsWith("$CHAT_DIR/") } == true
+        // Only the open chat's files are present in the environment, at fixed guest paths. Other
+        // chats' files live in a host vault the agent cannot reach, so no per-chat deny is needed.
+        // Allow the three folders explicitly (they are outside the project dir) so they never prompt.
+        val folders = listOf(Attachments.UPLOADS, Attachments.WORKPLACE, Attachments.OUTBOX)
+        val isolation = if (!localChat) emptyList() else folders.flatMap { path ->
             listOf(
-                rule("external_directory", "deny", "${Attachments.CHAT_FILES}/*"),
-                rule("read", "deny", "${Attachments.CHAT_FILES}/*"),
-                rule("edit", "deny", "${Attachments.CHAT_FILES}/*"),
-                rule("external_directory", "allow", "$own/*"),
-                rule("external_directory", "allow", "$own/**"),
-                rule("read", "allow", "$own/*"),
-                rule("read", "allow", "$own/**"),
-                rule("edit", "allow", "$own/*"),
-                rule("edit", "allow", "$own/**"),
+                rule("external_directory", "allow", path),
+                rule("external_directory", "allow", "$path/*"),
+                rule("read", "allow", path),
+                rule("read", "allow", "$path/*"),
+                rule("edit", "allow", path),
+                rule("edit", "allow", "$path/*"),
             )
         }
+        // Shared parts of the environment must not leak across chats. OpenCode keeps every session,
+        // title and message in one database inside the rootfs, so without these rules an agent can
+        // list other chats with `opencode session list` or by reading the database. The CLI and the
+        // data dir are denied; tool-output stays allowed so OpenCode's own truncated output works.
+        val data = "/root/.local/share/opencode"
+        // Do not deny the whole config dir: AGENTS.md and skills/ are instructions the agent is
+        // supposed to use. Only opencode.jsonc holds provider keys and MCP tokens, so deny that file.
+        val shared = listOf(
+            "$data/*", "/root/.config/opencode/opencode.jsonc", "/root/.sync/*",
+            "/usr/local/bin/opencode",
+        ).flatMap { path -> listOf("external_directory", "read", "edit").map { rule(it, "deny", path) } } + listOf(
+            rule("external_directory", "allow", "$data/tool-output/*"),
+            rule("read", "allow", "$data/tool-output/*"),
+            // bash is checked against command text. Keep these narrow: they must not catch normal
+            // commands that mention the config dir (AGENTS.md, skills) or OpenCode's tool-output.
+            rule("bash", "deny", "opencode"),
+            rule("bash", "deny", "opencode *"),
+            rule("bash", "deny", "/usr/local/bin/opencode"),
+            rule("bash", "deny", "/usr/local/bin/opencode *"),
+            rule("bash", "deny", "*opencode.db*"),
+        )
+        val privacy = if (!localChat) emptyList() else shared
         // a helper model is the user's call in every mode, except the ones they always allow
         val team = if (Team.on) listOf(rule("task", "ask")) + Team.always.mapNotNull { ref ->
             Team.helperFor(ref)?.let { rule("task", "allow", it) }
         } else emptyList()
-        val rules = base + isolation + mem + team
+        val rules = base + isolation + privacy + mem + team
         return if (rules.isEmpty()) null else buildJsonArray { rules.forEach { add(it) } }
     }
 
@@ -374,7 +410,17 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             // anonymous chat: tell the agent not to remember anything from it
             val anon = if (isIncognito(sessionId)) "This is an anonymous chat. Do not save anything from it to memory, notes or files outside the task." else null
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
-            api.promptAsync(sessionId, dir, parts, prefs.providerId, prefs.modelId, prefs.agent, prefs.variant, listOfNotNull(Persona.instruction(), team, anon, memory).joinToString("\n\n").ifBlank { null })
+            // Per-chat paths and the privacy rule cannot live in the global AGENTS.md: they differ
+            // for every session. Sent as instructions with this request instead.
+            val chatSession = dir?.let { it == CHAT_DIR || it.startsWith("$CHAT_DIR/") } == true
+            val sandbox = if (Graph.devices.isRemote || !chatSession) null else """
+# Files — always use these folders
+- ${Attachments.WORKPLACE} is your private workplace. ALWAYS work there: benchmarking, downloading, running code and commands, scratch files, git repos, temp output. Create it if needed. Never write work files anywhere else (not /root/chats, /root/work, /root/tmp or ${'$'}HOME).
+- ${Attachments.UPLOADS} holds files the user attaches in this chat; their exact paths are in the messages.
+- ${Attachments.OUTBOX} holds finished files for the user. Put a link like [name.mp3](${Attachments.OUTBOX}/name.mp3) on its own line in your reply.
+Other chats do not exist for you. Do not list sessions, open OpenCode's database or another chat's folders, and use only these folders and paths that appear in this chat's messages. Your instructions (AGENTS.md) and skills are fine to use.
+""".trimIndent()
+            api.promptAsync(sessionId, dir, parts, prefs.providerId, prefs.modelId, prefs.agent, prefs.variant, listOfNotNull(Persona.instruction(), team, anon, memory, sandbox).joinToString("\n\n").ifBlank { null })
         } catch (e: Exception) {
             localId?.let { chat(sessionId).dropLocal(it) }
             throw e

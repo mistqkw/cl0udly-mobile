@@ -13,15 +13,99 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.ByteArrayOutputStream
 
-/** Turns picked files into prompt parts: images are scaled down and sent as data: URLs. */
+/**
+ * Turns picked files into prompt parts: images are scaled down and sent as data: URLs.
+ *
+ * Each chat gets its own isolated set of folders inside the environment. Only the open chat's
+ * folders are ever copied into the rootfs, at the SAME guest paths for every chat, so the agent
+ * always sees a simple, predictable layout. The authoritative copies live in a host vault outside
+ * the rootfs, which the agent cannot reach; switching chats swaps them.
+ */
 object Attachments {
     private const val MAX_EDGE = 2048
     private const val RECOMPRESS_ABOVE = 1_500_000
 
-    // safeName is called for every session id used in upload paths; these must not be rebuilt each time.
+    // safeName is called for every session id used in vault paths; these must not be rebuilt each time.
     private val UNSAFE_NAME = Regex("[/\\\\:*?\"<>|]")
     private val TEXT_MIMES = setOf("application/json", "application/xml", "application/javascript", "application/x-sh", "application/yaml", "application/toml")
     private val TEXT_EXTS = setOf("txt", "md", "json", "kt", "java", "py", "js", "ts", "tsx", "c", "h", "cpp", "rs", "go", "sh", "yml", "yaml", "toml", "xml", "html", "css", "csv", "log", "ini", "conf", "gradle", "kts", "sql")
+
+    /** Guest folders, identical for every chat. Only the open chat's copies exist in the rootfs. */
+    const val UPLOADS = "/root/uploads"
+    const val WORKPLACE = "/root/workplace"
+    const val OUTBOX = "/root/outbox"
+
+    /** This chat's vault on the host, outside the rootfs (the agent can never reach it). */
+    private fun vault(sessionId: String) = java.io.File(app.ocmobile.Graph.paths.rootfs.parentFile, "chatvault/${safeName(sessionId)}")
+
+    /** Guest path for an uploaded file, given its name. */
+    fun uploadPath(name: String): String = "$UPLOADS/${safeName(name)}"
+
+    @Volatile private var exposedSession: String? = null
+
+    /** The three guest folders on the host (inside the rootfs). */
+    private fun guestDir(path: String) = app.ocmobile.Graph.paths.host(path)
+
+    /**
+     * Make only [sessionId]'s folders visible inside the environment, at the fixed guest paths.
+     * Before wiping, save whatever the previous chat's agent wrote (workplace + outbox) back to its
+     * vault. New uploads in an already-open chat are copied in one by one.
+     */
+    @Synchronized fun expose(sessionId: String, newFile: String? = null) {
+        runCatching {
+            if (exposedSession == sessionId) {
+                if (newFile != null) java.io.File(vault(sessionId), "uploads/$newFile")
+                    .copyTo(java.io.File(guestDir(UPLOADS), newFile), overwrite = true)
+                return
+            }
+            // Persist the previous chat's agent-created work before its folders are wiped.
+            exposedSession?.let { prev ->
+                persistGuest(prev)
+            }
+            for (path in listOf(UPLOADS, WORKPLACE, OUTBOX)) {
+                guestDir(path).deleteRecursively()
+                guestDir(path).mkdirs()
+            }
+            val src = vault(sessionId)
+            if (src.isDirectory) {
+                for (folder in listOf("uploads", "workplace", "outbox")) {
+                    java.io.File(src, folder).takeIf { it.isDirectory }?.let { from ->
+                        val to = when (folder) {
+                            "uploads" -> guestDir(UPLOADS)
+                            "workplace" -> guestDir(WORKPLACE)
+                            else -> guestDir(OUTBOX)
+                        }
+                        from.copyRecursively(to, overwrite = true)
+                    }
+                }
+            }
+            exposedSession = sessionId
+        }
+    }
+
+    /** Copy the agent's guest workplace and outbox into this chat's vault. */
+    private fun persistGuest(sessionId: String) {
+        val v = vault(sessionId)
+        for (folder in listOf("workplace", "outbox")) {
+            val from = when (folder) {
+                "workplace" -> guestDir(WORKPLACE)
+                else -> guestDir(OUTBOX)
+            }
+            if (from.isDirectory) from.copyRecursively(java.io.File(v, folder), overwrite = true)
+        }
+    }
+
+    /** Folder for one chat's uploaded files inside the vault. */
+    fun uploadsHost(sessionId: String): java.io.File = java.io.File(vault(sessionId), "uploads")
+
+    /** Remove this chat's files from the vault and from the environment. */
+    @Synchronized fun deleteUploads(sessionId: String) {
+        if (exposedSession == sessionId) exposedSession = null
+        runCatching { vault(sessionId).deleteRecursively() }
+        for (path in listOf(UPLOADS, WORKPLACE, OUTBOX)) runCatching { guestDir(path).deleteRecursively() }
+        // leftover from older builds
+        runCatching { app.ocmobile.Graph.paths.host("/root/chatfiles").deleteRecursively() }
+    }
 
     fun describe(ctx: Context, uri: Uri): Attachment {
         var name = uri.lastPathSegment ?: "file"
@@ -46,43 +130,18 @@ object Attachments {
             if (!isTextLike(a.mime, a.name) || bytes.size > 256_000) throw java.io.IOException("Only images and text files can be sent to a remote device")
             return synthetic("<attached-file name=\"${a.name}\" mime=\"${a.mime}\" size=\"${bytes.size}\"/>\nContents of ${a.name}:\n```\n${String(bytes)}\n```")
         }
-        // Files live in this chat's own folder and stay there. Each session gets permission rules that
-        // allow only its own folder, so no copying/exposing is needed (and a running agent never loses
-        // its files when another chat is opened).
+        // Write into this chat's vault, then expose only this chat's folders inside the environment.
         val dir = uploadsHost(sessionId).apply { mkdirs() }
         var f = java.io.File(dir, safeName(a.name))
         var i = 2
         while (f.exists()) { f = java.io.File(dir, safeName(a.name).let { n -> n.substringBeforeLast('.', n) + "-$i" + (if ('.' in n) "." + n.substringAfterLast('.') else "") }); i++ }
         f.writeBytes(bytes)
-        val guest = "${uploadsDir(sessionId)}/${f.name}"
+        expose(sessionId, f.name)
+        val guest = uploadPath(f.name)
         return synthetic(
             "<attached-file path=\"$guest\" name=\"${a.name}\" mime=\"${a.mime}\" size=\"${bytes.size}\"/>\n" +
                 "The user attached the file ${a.name} (${a.mime}, ${human(bytes.size.toLong())}). It is saved at $guest — open it with your tools when needed.",
         )
-    }
-
-    /**
-     * Per-chat file root, outside the session project directory (CHAT_DIR). Because it is external to
-     * the project, OpenCode's `external_directory` permission rules apply to it. Every session is denied
-     * the whole root and then allowed only its own folder (last matching rule wins), so one chat can
-     * never read another chat's files. Files are never moved or deleted when switching chats.
-     */
-    const val CHAT_FILES = "/root/chatfiles"
-
-    /** This chat's isolated file root. */
-    fun chatRoot(sessionId: String): String = "$CHAT_FILES/${safeName(sessionId)}"
-
-    /** Guest folder for one chat's attachments. */
-    fun uploadsDir(sessionId: String): String = "${chatRoot(sessionId)}/uploads"
-
-    /** The same folder on the host (inside the rootfs). */
-    fun uploadsHost(sessionId: String) = app.ocmobile.Graph.paths.host(uploadsDir(sessionId))
-
-    /** Removes this chat's file root. Old locations from earlier builds are cleaned up too. */
-    fun deleteUploads(sessionId: String) {
-        runCatching { app.ocmobile.Graph.paths.host(chatRoot(sessionId)).deleteRecursively() }
-        runCatching { app.ocmobile.Graph.paths.host("$CHAT_DIR/${safeName(sessionId)}").deleteRecursively() }
-        runCatching { java.io.File(app.ocmobile.Graph.paths.rootfs.parentFile, "uploadvault/${safeName(sessionId)}").deleteRecursively() }
     }
 
     fun synthetic(text: String) = buildJsonObject { put("type", "text"); put("text", text); put("synthetic", true) }

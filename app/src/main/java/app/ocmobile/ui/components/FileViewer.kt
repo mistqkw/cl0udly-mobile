@@ -100,7 +100,7 @@ sealed interface ViewSrc {
 }
 
 /**
- * Everything you and the agent send opens right in the app, like in Claude: pictures zoom, PDFs scroll page
+ * Everything you and the agent send opens right in the app: pictures zoom, PDFs scroll page
  * by page, video and audio play, Markdown and web pages show rendered (with their source a tap away),
  * tables as tables, any text or code with line numbers. Only what the phone can't show goes to another app.
  */

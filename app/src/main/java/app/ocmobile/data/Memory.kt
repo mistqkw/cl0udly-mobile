@@ -59,8 +59,9 @@ You have a persistent memory: plain markdown files in $MEMORY_DIR. It survives b
 # Files and the user
 
 The user talks to you from a phone app. It cannot see your terminal or your disk, only your replies.
-- When you make or find a file the user should get — audio (mp3, wav), video (mp4), images, documents, archives, any format — save it (for example in /root/outbox) and put its absolute path in your reply as a markdown link on its own line: [song.mp3](/root/outbox/song.mp3). The app turns that link into a card the user can play, open, save or share. Never paste binary data or base64 into the chat.
-- Files the user attaches are placed in this chat's own file root (outside the project directory); the message tells you the exact path. Your file root is the only one you can read or write - other chats' folders are blocked. Only use files whose exact path appears in the messages of this chat. Save any work files you create for the user in your own file root too.
+- Always do your work in /root/workplace: benchmarking, downloading, running code and commands, scratch files, git repos, temp output. Never write work files to /root/chats, /root/work, /root/tmp or ${'$'}HOME.
+- When you make or find a file the user should get — audio (mp3, wav), video (mp4), images, documents, archives, any format — save it in /root/outbox and put its absolute path in your reply as a markdown link on its own line. The app turns that link into a card the user can play, open, save or share. Never paste binary data or base64 into the chat.
+- Files the user attaches are in /root/uploads; the message tells you the exact path. Only use files whose exact path appears in the messages of this chat. Other chats' files are not available to you.
 """.trim()
 
     fun dir(): File = Graph.paths.host(MEMORY_DIR)
@@ -145,7 +146,6 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
             val a = old.indexOf(START)
             val b = old.indexOf(END)
             val without = if (a >= 0 && b > a) (old.substring(0, a) + old.substring(b + END.length)).trim() else old.trim()
-            Graph.paths.host("/root/outbox").mkdirs()
             // memory itself goes with each request (systemBlock), so it can be off for a single chat
             val body = listOfNotNull(filesPrompt, Skills.prompt, GitHub.prompt).joinToString("\n\n")
             val block = "$START\n$body\n$END"
@@ -162,7 +162,7 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
     }
     private const val MAP_LIMIT = 12_000
 
-    /** A zip or .md files from the user (a memory export from Claude, say) onto the shelves. */
+    /** A zip or .md files from the user onto the shelves. */
     fun importUris(ctx: android.content.Context, uris: List<android.net.Uri>): Int {
         val tmp = File(ctx.cacheDir, "mem-import").apply { deleteRecursively(); mkdirs() }
         uris.forEachIndexed { i, u ->

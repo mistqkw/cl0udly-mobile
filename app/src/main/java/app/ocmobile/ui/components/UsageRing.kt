@@ -70,7 +70,7 @@ import app.ocmobile.ui.theme.Oc
 import app.ocmobile.ui.theme.lookBackdrop
 
 /*
- * Usage ring in the top bar, like in Claude Code: fills by the 5-hour limit.
+ * Usage ring in the top bar: fills by the 5-hour limit.
  * Tap for a menu: 5 h / week / month limits, what fills the chat context and how much was spent.
  * Each look has its own styling: terminal as text, Hairline with lines, Notebook with a pen, Kimi with rings.
  */
@@ -369,7 +369,7 @@ private fun ContextBlock(chat: Chat?, ctx: ContextInfo?) {
         ctx.window <= 0 -> { Label("This model doesn't report its window size.", size = 14.sp, color = c.textDim); return }
     }
     ctx!!
-    // slices in order: used, free, auto-compaction headroom (at the end, like in Claude Code)
+    // slices in order: used, free, auto-compaction headroom
     val shares = ctx.parts.filter { it.tokens > 0 }.map { it.key to it.tokens } + listOf("free" to ctx.free, "buffer" to ctx.buffer)
     val cells = ArrayList<String>(100)
     var acc = 0.0
@@ -414,7 +414,7 @@ private fun ContextGrid(cells: List<String>, colors: Map<String, Color>) {
     val look = Oc.look.id
     val c = Oc.c
     if (look == "terminal") {
-        // like /context in Claude Code: rows of characters
+        // rows of characters
         Column {
             cells.chunked(20).forEach { row ->
                 Row { row.forEach { key -> Txt(if (key == "free") "□" else if (key == "buffer") "▨" else "■", size = 16.sp, family = Oc.mono, color = if (key == "free") c.textDim.copy(alpha = 0.6f) else colors.getValue(key)) } }

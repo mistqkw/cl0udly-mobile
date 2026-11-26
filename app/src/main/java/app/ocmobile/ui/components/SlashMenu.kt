@@ -37,7 +37,7 @@ import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 
 /**
- * The "/" menu above the input, like in Claude: skills and commands, filtered by what's typed.
+ * The "/" menu above the input: skills and commands, filtered by what's typed.
  * Opens on a "/…" word anywhere in the text; picking puts "/name " in its place.
  */
 @Composable

@@ -113,7 +113,7 @@ class ComposerState {
 @Composable
 fun rememberComposerState() = remember { ComposerState() }
 
-/** The input like in Claude: plus, model picker, send; "Add" and "Select model" sheets under it. */
+/** The input: plus, model picker, send; "Add" and "Select model" sheets under it. */
 @Composable
 fun ComposerHost(
     state: ComposerState,
@@ -296,7 +296,7 @@ fun ComposerHost(
         } else {
         Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
             if (dict.active) {
-                // what's been said goes right into the input, like in Claude
+                // what's been said goes right into the input
                 Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
             } else {
             if (state.text.isEmpty()) when (look) {
@@ -361,7 +361,7 @@ fun ComposerHost(
             IconBtn(Ic.Mic, { haptic(); startDict() }, size = 40.dp, bg = c.surfaceHigh, tint = c.textDim)
             Spacer(Modifier.width(8.dp))
             val ready = busy || state.canSend
-            // empty and idle: the voice mode button, like in Claude
+            // empty and idle: the voice mode button
             val voice = !ready && onVoice != null
             val sendBg by animateColorAsState(if (voice && sendCol != null) sendCol else if (ready && readyCol != null) readyCol else if (ready || voice) c.text else c.surfaceHigh, tween(90), label = "sendBg")
             // stop breathes slowly while the agent works (not when motion is off)
@@ -509,7 +509,7 @@ private fun AddSheet(
     val agents by Graph.catalog.agents.collectAsState()
     val permLabel = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")
 
-    // Terminal keeps its TUI dialog; every other look gets the sheet with tiles and groups, like Claude's
+    // Terminal keeps its TUI dialog; every other look gets the sheet with tiles and groups
     val sheet = !Oc.terminal
     val title = when (page) { "perm" -> "Permission"; "agent" -> "Agent"; else -> if (Oc.terminal) "Commands" else "Add to session" }
     val back = if (page != "main") ({ page = "main" }) else null
@@ -750,7 +750,7 @@ internal fun pickModel(providerId: String, m: app.ocmobile.api.ModelInfo) {
     prefs.recentModels = (listOf(key) + recent.filter { it != key }).take(6).joinToString(",")
 }
 
-/** The main model picker page, like Claude mobile: a short list as a card, a hint, Effort and "More models". */
+/** The main model picker page: a short list as a card, a hint, Effort and "More models". */
 @Composable
 private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () -> Unit, onEffort: () -> Unit, onMore: () -> Unit, onTeam: (() -> Unit)? = null) {
     val c = Oc.c

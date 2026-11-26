@@ -328,7 +328,7 @@ private fun ShimmerText(text: String) {
     Text(
         text,
         style = TextStyle(
-            // like in Claude: the work label is serif (in their own editions, their font)
+            // the work label is serif (in their own editions, their font)
             fontSize = 15.sp, fontFamily = Oc.reply,
             brush = Brush.linearGradient(
                 0f to c.textDim, 0.5f to c.text, 1f to c.textDim,

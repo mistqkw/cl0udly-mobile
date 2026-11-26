@@ -45,6 +45,7 @@ import app.ocmobile.api.OcJson
 import app.ocmobile.api.str
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.Nav
+import app.ocmobile.ui.Route
 import app.ocmobile.ui.components.Chip
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.OcDialog
@@ -148,7 +149,11 @@ fun ServerScreen(nav: Nav) {
     val prefs = Graph.prefs
     var showLog by remember { mutableStateOf(false) }
     var tools by remember { mutableStateOf<List<String>?>(null) }
+    var missing by remember { mutableStateOf<List<String>?>(null) }
     var reset by remember { mutableStateOf(false) }
+    LaunchedEffect(rt) {
+        if (rt is RuntimeState.Running) missing = withContext(Dispatchers.IO) { Graph.runtime.missingDevTools() }
+    }
 
     Column(Modifier.fillMaxSize().screenBackdrop("MoreScreens2")) {
         TopBar("Local server", left = { IconBtn(Ic.Back, { nav.pop() }) })
@@ -189,10 +194,28 @@ fun ServerScreen(nav: Nav) {
                 up.previous?.let { v ->
                     SettingsRow("Go back to the previous version", subtitle = "OpenCode $v is kept", icon = Ic.Undo, onClick = { scope.launch { up.rollback() } })
                 }
-                SettingsRow("Install dev tools", subtitle = "git, ripgrep, curl, node, python3, libatomic1, build-essential", icon = Ic.Terminal, onClick = {
+                val missingTools = missing
+                SettingsRow(
+                    if (missingTools == null) "Check dev tools…" else if (missingTools.isEmpty()) "Dev tools installed" else "Install dev tools",
+                    subtitle = if (missingTools == null) "Checking what is already installed"
+                        else if (missingTools.isEmpty()) "Everything is installed — nothing to do"
+                        else "Missing: ${missingTools.joinToString(", ")}",
+                    icon = Ic.Terminal,
+                    titleColor = if (missingTools?.isEmpty() == true) c.textDim else c.text,
+                    onClick = if (missingTools?.isEmpty() == true) null else {
+                        {
+                            val lines = mutableStateListOf<String>(); tools = lines
+                            scope.launch {
+                                Graph.runtime.installDevTools { l -> scope.launch(Dispatchers.Main) { lines.add(l) } }
+                                missing = withContext(Dispatchers.IO) { Graph.runtime.missingDevTools() }
+                            }
+                        }
+                    },
+                )
+                SettingsRow("Update dev tools", subtitle = "Upgrade the installed tools to their latest versions", icon = Ic.Download, onClick = {
                     val lines = mutableStateListOf<String>(); tools = lines
                     scope.launch {
-                        val code = Graph.runtime.installDevTools { l -> scope.launch(Dispatchers.Main) { lines.add(l) } }
+                        val code = Graph.runtime.updateDevTools { l -> scope.launch(Dispatchers.Main) { lines.add(l) } }
                         lines.add(if (code == 0) "✓ Done" else "✗ Failed (exit $code)")
                     }
                 })

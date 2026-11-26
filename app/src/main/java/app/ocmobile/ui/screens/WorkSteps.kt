@@ -69,7 +69,7 @@ import app.ocmobile.ui.theme.Oc
 import kotlinx.serialization.json.JsonObject
 
 /*
- * The agent's work like in Claude Code: one summary line ("Ran 2 commands, edited count.sh +3 −1 ›"),
+ * The agent's work: one summary line ("Ran 2 commands, edited count.sh +3 −1 ›"),
  * tap for a card with a list of steps, each step expands on its own: the command and its output,
  * the edit diff, the thought text. A running command shows right away, as a live terminal under the summary.
  */
@@ -81,7 +81,7 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
     // the chevron turns with a little spring; quick, like the rest of the app
     val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, androidx.compose.animation.core.spring(0.8f, androidx.compose.animation.core.Spring.StiffnessMedium), label = "steps")
     Column {
-        // the main way to open the steps: a full, quiet row, like Claude's compact step line
+        // the main way to open the steps: a full, quiet row
         Row(
             Modifier.heightIn(min = 44.dp).clip(Oc.round(10.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (open) "Hide steps" else "Show steps") { open = !open }.padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -180,42 +180,42 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
     val st = p.raw.obj("state")
     val input = st?.obj("input")
     val status = p.statusOf()
+    val out = st?.obj("metadata")?.str("output") ?: st?.str("output") ?: st?.str("error")
     val live = status == "running" || status == "pending"
     var open by remember { mutableStateOf(false) }
     val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, tween(108), label = "row")
-    val label = androidx.compose.ui.text.buildAnnotatedString {
-        fun file(f: String) = withStyle(androidx.compose.ui.text.SpanStyle(color = c.text)) { append(f) }
-        when {
-            p.type == "reasoning" -> append(if (live) "Thinking" else "Thought")
-            name == "bash" -> append(input?.firstStr("description") ?: input?.firstStr("command")?.lineSequence()?.first().orEmpty())
-            name in EDITS -> { append(if (live) "Editing " else "Edited "); file(fileOf(p) ?: toolSummary(input))
-                val (a, d) = diffCounts(p)
-                if (a > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$a") }
-                if (d > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.danger)) { append(" −$d") } }
-            name == "write" -> { append(if (live) "Writing " else if (st?.obj("metadata")?.str("exists") == "true") "Rewrote " else "Created "); file(fileOf(p).orEmpty())
-                input?.str("content")?.lines()?.size?.let { withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$it") } } }
-            name == "read" -> { append("Read "); file(fileOf(p).orEmpty()) }
-            name in SEARCH -> { append("Searched "); file(toolSummary(input)) }
-            name.startsWith("web") -> { append("Opened "); file(input?.firstStr("url")?.substringAfter("://")?.substringBefore('/') ?: toolSummary(input)) }
-            name == "task" -> append("Helper: " + input?.firstStr("description").orEmpty())
-            else -> append(name.replaceFirstChar { it.uppercase() } + toolSummary(input).let { if (it.isBlank()) "" else " $it" })
+    // Tool row: a past/present verb, then the target in parentheses.
+    val (verb, target) = when {
+        p.type == "reasoning" -> (if (live) "Thinking" else "Thought") to p.text.trim().take(60)
+        name == "bash" -> (if (live) "Running" else "Ran") to (input?.firstStr("description") ?: input?.firstStr("command")?.lineSequence()?.first().orEmpty()).take(60)
+        name in EDITS -> {
+            val (a, d) = diffCounts(p)
+            val suffix = listOfNotNull(if (a > 0) "+$a" else null, if (d > 0) "−$d" else null).joinToString(" ")
+            (if (live) "Editing" else "Edited") to ((fileOf(p) ?: toolSummary(input)) + if (suffix.isBlank()) "" else " $suffix")
         }
+        name == "write" -> {
+            val lines = input?.str("content")?.lines()?.size ?: 0
+            (if (live) "Writing" else if (st?.obj("metadata")?.str("exists") == "true") "Rewrote" else "Created") to
+                (fileOf(p).orEmpty() + if (lines > 0) " +$lines" else "")
+        }
+        name == "read" -> (if (live) "Reading" else "Read") to fileOf(p).orEmpty()
+        name in SEARCH -> (if (live) "Searching" else "Searched") to toolSummary(input)
+        name.startsWith("web") -> (if (live) "Fetching" else "Opened") to (input?.firstStr("url")?.substringAfter("://")?.substringBefore('/') ?: toolSummary(input))
+        name == "task" -> (if (live) "Running" else "Ran") to ("helper: " + input?.firstStr("description").orEmpty().take(50))
+        else -> name.replaceFirstChar { it.uppercase() } to toolSummary(input)
+    }
+    val label = androidx.compose.ui.text.buildAnnotatedString {
+        withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.SemiBold, color = if (live) c.text else c.textDim)) { append(verb) }
+        if (target.isNotBlank()) withStyle(androidx.compose.ui.text.SpanStyle(color = c.textDim)) { append("($target)") }
     }
     Column(Modifier.fillMaxWidth().animateContentSize(tween(132))) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = c.textDim, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            Spacer(Modifier.width(4.dp))
-            Ico(Ic.ChevronRight, tint = c.textDim, size = 16.dp, modifier = Modifier.rotate(rot))
+        Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (open) "Collapse" else "Expand") { open = !open }
+            .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            StatusDot(status, active = live)
             Spacer(Modifier.width(8.dp))
-            AnimatedContent(when { live -> 0; status == "error" -> 2; else -> 1 }, label = "st", transitionSpec = {
-                (fadeIn(tween(108)) + scaleIn(tween(144), initialScale = 0.5f)) togetherWith fadeOut(tween(54))
-            }) { s ->
-                when (s) {
-                    0 -> Spinner(12.dp, color = c.accent, stroke = 1.5.dp)
-                    2 -> Ico(Ic.Warning, tint = c.danger, size = 14.dp)
-                    else -> Spacer(Modifier.size(0.dp))
-                }
-            }
+            Text(label, color = if (live) c.text else c.textDim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(6.dp))
+            Ico(Ic.ChevronRight, tint = c.textDim, size = 14.dp, modifier = Modifier.rotate(rot))
         }
         // a running command expands by itself: you can see what's happening
         AnimatedVisibility(open || (name == "bash" && live), enter = fadeIn(tween(84)) + expandVertically(tween(132)), exit = fadeOut(tween(54)) + shrinkVertically(tween(108))) {
@@ -236,6 +236,25 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Status dot: green when done, red on error, dim when queued, pulsing while running. */
+@Composable
+internal fun StatusDot(status: String, active: Boolean = false) {
+    val c = Oc.c
+    val alpha by if (active) androidx.compose.animation.core.rememberInfiniteTransition(label = "dot").animateFloat(
+        1f, 0.25f, androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "pulse"
+    ) else remember { androidx.compose.runtime.mutableStateOf(1f) }
+    val color = when (status) {
+        "error" -> c.danger
+        "running", "pending" -> c.accent
+        else -> c.ok
+    }
+    Box(Modifier.width(18.dp), contentAlignment = Alignment.Center) {
+        Text("●", color = color.copy(alpha = if (active) alpha else 1f), fontFamily = Oc.mono, fontSize = 11.sp)
     }
 }
 

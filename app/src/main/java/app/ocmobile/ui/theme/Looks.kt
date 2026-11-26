@@ -11,8 +11,8 @@ import androidx.compose.ui.text.font.FontWeight
 import app.ocmobile.R
 
 /**
- * Interface look ("edition"). Claude, Terminal and Desktop are the original three; the rest are built
- * on the Claude frame and differ in palette, fonts, corner radius and how messages look.
+ * Interface look ("edition"). Terminal and Desktop are two originals; the rest are built
+ * on a shared frame and differ in palette, fonts, corner radius and how messages look.
  */
 class Look(
     val id: String,
@@ -20,7 +20,7 @@ class Look(
     val sub: String,
     val dark: OcColors,
     val light: OcColors,
-    /** Screen frame: claude | terminal | desktop. */
+    /** Screen frame: one of the built-in frames. */
     val frame: String = "claude",
     /** One-line input, model in the top bar (ChatGPT, Kimi). */
     val compact: Boolean = false,

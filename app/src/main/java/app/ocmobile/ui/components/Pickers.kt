@@ -33,7 +33,7 @@ import app.ocmobile.ui.theme.Oc
 
 /**
  * Picker windows ("Select model", "Add to session") in the style of the chosen edition:
- * Claude: a bottom sheet; Terminal: a rectangular window like a TUI dialog (title and "esc");
+ * A bottom sheet; Terminal: a rectangular window like a TUI dialog (title and "esc");
  * Desktop: a rounded popup panel, like a menu in the app.
  */
 @Composable
@@ -102,7 +102,7 @@ fun PickSearch(value: String, onChange: (String) -> Unit, placeholder: String) {
     }
 }
 
-/** Picker row: large in Claude, one mono line in Terminal with the selected one filled with the accent, compact with a check in Desktop. */
+/** Picker row, styled per look. */
 @Composable
 fun PickRow(
     label: String,

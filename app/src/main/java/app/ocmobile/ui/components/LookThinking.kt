@@ -57,7 +57,7 @@ import kotlin.math.sin
  * Cards: a placeholder reply card; ChatGPT: a pulsing dot; Kimi: the mascot thinks.
  */
 
-/** Indicator for the look; null means the look uses the shared one (Claude icons). */
+/** Indicator for the look; null means the look uses the shared one. */
 @Composable
 internal fun lookThinking(work: Work, modifier: Modifier): Boolean {
     when (Oc.look.id) {

@@ -117,7 +117,7 @@ fun IntroHost() {
     }
 }
 
-// ---------- Claude: rays bloom like a flower, fold into the mark, the name appears letter by letter ----------
+// ---------- Rays bloom like a flower, fold into the mark, the name appears letter by letter ----------
 
 @Composable
 private fun ClaudeIntro(t: Float) {

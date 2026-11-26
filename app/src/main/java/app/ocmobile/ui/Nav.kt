@@ -19,6 +19,7 @@ sealed interface Route {
     data object Settings : Route
     data object Usage : Route
     data object Profile : Route
+    data object SessionManager : Route
     data object Providers : Route
     data object Models : Route
     data object PermissionsCfg : Route
@@ -89,6 +90,7 @@ object NavMemory {
         Route.Settings,
         Route.Usage,
         Route.Profile,
+        Route.SessionManager,
         Route.Providers,
         Route.Models,
         Route.PermissionsCfg,

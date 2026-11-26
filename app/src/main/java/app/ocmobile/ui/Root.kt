@@ -90,6 +90,7 @@ import app.ocmobile.ui.screens.ProjectsScreen
 import app.ocmobile.ui.screens.ProvidersScreen
 import app.ocmobile.ui.screens.RecentsScreen
 import app.ocmobile.ui.screens.ServerScreen
+import app.ocmobile.ui.screens.SessionManagerScreen
 import app.ocmobile.ui.screens.SettingsScreen
 import app.ocmobile.ui.screens.SetupScreen
 import app.ocmobile.ui.screens.SkillsScreen
@@ -329,6 +330,7 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Settings -> SettingsScreen(nav, open)
         Route.Usage -> UsageScreen(nav)
         Route.Profile -> ProfileScreen(nav)
+        Route.SessionManager -> SessionManagerScreen(nav)
         Route.Providers -> ProvidersScreen(nav)
         Route.Models -> ModelsScreen(nav)
         Route.PermissionsCfg -> PermissionsScreen(nav)

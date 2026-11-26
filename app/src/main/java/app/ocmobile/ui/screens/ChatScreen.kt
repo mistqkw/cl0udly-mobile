@@ -126,7 +126,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
 
     // An incognito session disappears when the screen closes.
     DisposableEffect(id) {
-        hub.viewing = id; hub.seen(id)
+        hub.viewing = id; hub.seen(id); hub.exposeChat(id)
         onDispose { if (hub.viewing == id) hub.viewing = null; if (hub.isIncognito(id)) Graph.scope.launch { hub.dropIncognito(id) } }
     }
 
@@ -206,8 +206,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             override fun openUri(uri: String) {
                 when {
                     uri.startsWith("/") && Graph.devices.isRemote -> app.ocmobile.ui.components.FileView.open(app.ocmobile.ui.components.ViewSrc.Remote(uri, hub.session(id)?.directory))
-                    uri.startsWith("/") -> app.ocmobile.ui.components.OutFiles.host(uri)?.let { app.ocmobile.ui.components.FileView.open(app.ocmobile.ui.components.ViewSrc.Local(it)) } ?: hub.toasts.tryEmit("File not found: $uri")
-                    // web pages open in the app's own browser, like in Claude
+                    uri.startsWith("/") -> app.ocmobile.ui.components.OutFiles.host(uri, id)?.let { app.ocmobile.ui.components.FileView.open(app.ocmobile.ui.components.ViewSrc.Local(it)) } ?: hub.toasts.tryEmit("File not found: $uri")
+                    // web pages open in the app's own browser
                     uri.startsWith("http://") || uri.startsWith("https://") -> nav.push(app.ocmobile.ui.Route.Preview(uri, null))
                     else -> runCatching { sysUri.openUri(uri) }
                 }

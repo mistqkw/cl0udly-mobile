@@ -129,9 +129,10 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
             } else Spacer(Modifier.height(16.dp))
 
-            // Like in Claude: four short groups, the rest on nested screens.
+            // four short groups, the rest on nested screens.
             SettingsGroup {
                 SettingsRow("Profile", icon = Ic.User, onClick = { nav.push(Route.Profile) })
+                SettingsRow("Session Manager", subtitle = "Running chat agents", icon = Ic.Server, onClick = { nav.push(Route.SessionManager) })
                 SettingsRow("Billing", icon = Ic.Dollar, onClick = { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://opencode.ai/console")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
                 SettingsRow("Usage", icon = Ic.Chart, onClick = { nav.push(Route.Usage) })
             }
@@ -212,7 +213,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     if (iconSheet) IconPickerSheet { iconSheet = false }
 }
 
-/** "Capabilities": model, memory, agents, skills, what Claude keeps in the section of the same name. */
+/** "Capabilities": model, memory, agents, skills. */
 @Composable
 fun CapabilitiesScreen(nav: Nav) {
     val c = Oc.c
@@ -243,7 +244,7 @@ fun CapabilitiesScreen(nav: Nav) {
     if (modelSheet) ModelSheet { modelSheet = false }
 }
 
-/** "OpenCode": the server on the phone, providers, config, like the Claude Code section in Claude. */
+/** "OpenCode": the server on the phone, providers, config. */
 @Composable
 fun OcSettingsScreen(nav: Nav) {
     val c = Oc.c

@@ -30,7 +30,7 @@ import androidx.compose.ui.window.PopupProperties
 import app.ocmobile.ui.theme.Oc
 
 /**
- * The bar over selected text, like in Claude: Copy, Select all, Reply, Read aloud.
+ * The bar over selected text: Copy, Select all, Reply, Read aloud.
  * Replaces the system one via LocalTextToolbar; for "Reply" and "Read aloud" the selection is taken via copy.
  */
 class ChatTextToolbar : TextToolbar {

@@ -60,7 +60,7 @@ import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 import kotlinx.coroutines.launch
 
-/** The Code tab like in Claude: devices (Remote control) and a list of sessions as cards. */
+/** The Code tab: devices (Remote control) and a list of sessions as cards. */
 @Composable
 fun CodeScreen(nav: Nav, onMenu: () -> Unit) {
     val c = Oc.c
