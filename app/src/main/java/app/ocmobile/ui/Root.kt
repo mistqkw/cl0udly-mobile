@@ -127,6 +127,17 @@ private const val DRAWER_SHRINK = 0.08f
 private const val PUSH_MS = 170
 private const val DRAWER_CORNER = 28f
 
+/**
+ * How far the modal drawer is out, 0..1. On a wide window the side list is permanent and the modal drawer is
+ * disabled: Material can still report a zero offset before its first layout, which would read as fully open and
+ * push the screen away under the side list.
+ */
+internal fun drawerUiProgress(wide: Boolean, isOpen: Boolean, offset: Float, sheetW: Float, pull: Float = 0f): Float {
+    if (wide) return 0f
+    val material = if (sheetW <= 0f || offset.isNaN()) (if (isOpen) 1f else 0f) else (1f + offset / sheetW).coerceIn(0f, 1f)
+    return maxOf(material, pull)
+}
+
 @Composable
 fun OcRoot() {
     val c = Oc.c
@@ -253,11 +264,7 @@ private fun Shell(rt: RuntimeState) {
     // cl0udly: the menu follows a sideways swipe from anywhere on the screen, as in ChatGPT. Material's own drag
     // wanted half the screen before it would open the full-width menu; this one opens it after a short pull or a flick
     val pull = remember { androidx.compose.animation.core.Animatable(0f) }
-    fun drawerProgress(): Float {
-        val off = drawer.currentOffset
-        val material = if (sheetW <= 0f || off.isNaN()) (if (drawer.isOpen) 1f else 0f) else (1f + off / sheetW).coerceIn(0f, 1f)
-        return maxOf(material, pull.value)
-    }
+    fun drawerProgress(): Float = drawerUiProgress(wide, drawer.isOpen, drawer.currentOffset, sheetW, pull.value)
     // the keyboard goes away as soon as the drawer starts to come out, not after it's open
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
