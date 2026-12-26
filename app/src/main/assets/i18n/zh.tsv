@@ -2283,7 +2283,7 @@ Hold a file in Files, pick more, then delete or share them together	在“文件
 Restart a bot	重启机器人
 One button in Integrations, and the agent restarts it itself after changing its code	在“集成”中一键重启，智能体修改代码后也会自行重启
 Enter sends	Enter 发送
-With a keyboard connected. Settings, Enter key changes it	连接键盘时生效。可在“设置”的“Enter 键”中更改
+With a keyboard connected. Enter key in Settings → Appearance → Layout changes it	连接键盘时生效。可在“设置 → 外观 → 布局”中更改“Enter 键”
 The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	服务器忙碌时被重启、停止要等几秒、登录 OpenCode 一直无法完成、长命令两分钟后被中断、存储统计要几分钟、记忆图谱崩溃
 Attached	附件
 A scheduled task didn't run	计划任务没有运行

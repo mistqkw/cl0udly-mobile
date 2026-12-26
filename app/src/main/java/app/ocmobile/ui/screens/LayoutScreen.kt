@@ -19,12 +19,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
+import app.ocmobile.ui.EnterKeyMode
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.OcSwitch
+import app.ocmobile.ui.components.PickRow
+import app.ocmobile.ui.components.PickerFrame
 import app.ocmobile.ui.components.SettingsGroup
 import app.ocmobile.ui.components.SettingsRow
+import app.ocmobile.ui.enterKeyModeFromPref
+import app.ocmobile.ui.prefValue
 import app.ocmobile.ui.components.Tabs
 import app.ocmobile.ui.components.TopBar
 import app.ocmobile.ui.components.Txt
@@ -40,6 +45,13 @@ fun LayoutScreen(nav: Nav) {
     val c = Oc.c
     val prefs = Graph.prefs
     var dialog by remember { mutableStateOf<String?>(null) }
+    val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
+    var enterModeOpen by remember { mutableStateOf(false) }
+    val enterModeName = mapOf(
+        EnterKeyMode.Physical to "Send on physical keyboard",
+        EnterKeyMode.Always to "Always send",
+        EnterKeyMode.Never to "Always new line",
+    )
     Column(Modifier.fillMaxSize().screenBackdrop("Layout")) {
         TopBar("Layout", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
@@ -73,6 +85,7 @@ fun LayoutScreen(nav: Nav) {
             }
             Label("Message field")
             SettingsGroup {
+                SettingsRow("Enter key", subtitle = enterModeName.getValue(enterMode), icon = Ic.ArrowUp, chevron = true, onClick = { enterModeOpen = true })
                 SettingsRow("The + button", subtitle = if (prefs.plusStyle == "popover") "A small menu, the rest under More" else "The full sheet", icon = Ic.Plus, onClick = { dialog = "plus" })
                 SettingsRow("Folder and branch above it", subtitle = "In code chats; a tap opens Git", icon = Ic.Branch, trailing = { OcSwitch(prefs.composerChips) { prefs.composerChips = it } })
                 SettingsRow("Hold the mic to dictate", subtitle = "Let go and the words go into the field", icon = Ic.Mic, trailing = { OcSwitch(prefs.micHold) { prefs.micHold = it } })
@@ -91,8 +104,14 @@ fun LayoutScreen(nav: Nav) {
                 SettingsRow("Code text size", subtitle = CODE_SIZES.first { it.first == prefs.codeSize }.second, icon = Ic.FontSize, onClick = { dialog = "codeSize" })
             }
             Spacer(Modifier.height(16.dp))
-            Txt("Everything here only changes how the app is laid out; nothing is sent anywhere.", Modifier.padding(horizontal = 24.dp), size = 13.sp, color = c.textDim)
+            Txt("Everything here only changes how the app is laid out and how the message field behaves; nothing is sent anywhere.", Modifier.padding(horizontal = 24.dp), size = 13.sp, color = c.textDim)
         }
+    }
+    if (enterModeOpen) PickerFrame("Enter key", { enterModeOpen = false }, skipHalf = false) {
+        listOf(EnterKeyMode.Physical, EnterKeyMode.Always, EnterKeyMode.Never).forEach { mode ->
+            PickRow(enterModeName.getValue(mode), { prefs.enterKeyModeValue = mode.prefValue(); enterModeOpen = false }, selected = mode == enterMode)
+        }
+        Txt("Shift+Enter adds a new line with a physical keyboard.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
     }
     when (dialog) {
         "group" -> ChoiceDialog("Group chats", GROUPS.map { Triple(it.first, it.second, null) }, prefs.group(), { prefs.listGroup = it }) { dialog = null }

@@ -77,7 +77,7 @@ object WhatsNewFeatures {
                 Feature(Ic.Scroll, "Long chats go on by themselves", "When a provider says a request is too big, the chat is shortened and the task continues"),
                 Feature(Ic.Folder, "Several files at once", "Hold a file in Files, pick more, then delete or share them together"),
                 Feature(Ic.Refresh, "Restart a bot", "One button in Integrations, and the agent restarts it itself after changing its code"),
-                Feature(Ic.ArrowUp, "Enter sends", "With a keyboard connected. Settings, Enter key changes it"),
+                Feature(Ic.ArrowUp, "Enter sends", "With a keyboard connected. Enter key in Settings → Appearance → Layout changes it"),
                 Feature(Ic.Clock, "Weekly tasks on your day", "Pick the day, and a task starts the server itself if it sleeps"),
                 Feature(Ic.Check, "Fixed", "Messages lost when you left a chat, a chat that went quiet after Stop, the server restarting while it was busy, signing in to OpenCode that never finished, long commands cut off after two minutes, downloads starting over, iPhone photos, chess on a wide screen, crashes in Artifacts and the memory graph"),
             ),

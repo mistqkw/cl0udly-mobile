@@ -2283,7 +2283,7 @@ Hold a file in Files, pick more, then delete or share them together	Segure um ar
 Restart a bot	Reiniciar um bot
 One button in Integrations, and the agent restarts it itself after changing its code	Um botão em Integrações, e o agente o reinicia sozinho depois de mudar o código
 Enter sends	Enter envia
-With a keyboard connected. Settings, Enter key changes it	Com um teclado conectado. Mude em Configurações, Tecla Enter
+With a keyboard connected. Enter key in Settings → Appearance → Layout changes it	Com um teclado conectado. A Tecla Enter em Configurações → Aparência → Layout muda isso
 The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	O servidor reiniciando enquanto estava ocupado, Parar que levava segundos, login no OpenCode que nunca terminava, comandos longos cortados após dois minutos, Armazenamento contando por minutos, uma falha no grafo da memória
 Attached	Anexo
 A scheduled task didn't run	Uma tarefa agendada não rodou

@@ -257,7 +257,7 @@ fun ComposerHost(
     val morph = androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, tween(MORPH_MS, delayMillis = if (open && !longDraft) MORPH_DELAY else 0, easing = MORPH_EASE), label = "inputMorph")
     val cloudShape = remember { MorphRound { 31f - 7f * morph.value } }
 
-    // Enter sends on a physical keyboard by default (Settings → Enter key). Enter never stops a running task.
+    // Enter sends on a physical keyboard by default (Settings → Layout → Enter key). Enter never stops a running task.
     val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
     val imeView = androidx.compose.ui.platform.LocalView.current
     fun dropStaleComposition() {

@@ -41,11 +41,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import app.ocmobile.Graph
 import app.ocmobile.runtime.RuntimeState
-import app.ocmobile.ui.EnterKeyMode
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
-import app.ocmobile.ui.enterKeyModeFromPref
-import app.ocmobile.ui.prefValue
 import app.ocmobile.ui.components.ChoiceRow
 import app.ocmobile.ui.components.Chip
 import app.ocmobile.ui.components.Ico
@@ -163,17 +160,6 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
                 SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
                 if (Graph.paths.localSupported && !Graph.devices.isRemote) SettingsRow("Storage", subtitle = "What takes space, and clearing it", icon = Ic.Drive, onClick = { nav.push(Route.Storage) })
-                // the Enter key opens in its own small window: three choices, the current one ticked
-                val enterMode = enterKeyModeFromPref(prefs.enterKeyModeValue)
-                var enterModeOpen by remember { mutableStateOf(false) }
-                val enterModeName = mapOf(EnterKeyMode.Physical to "Send on physical keyboard", EnterKeyMode.Always to "Always send", EnterKeyMode.Never to "Always new line")
-                SettingsRow("Enter key", icon = Ic.ArrowUp, trailing = { Txt(enterModeName.getValue(enterMode), size = 16.sp, color = c.textDim) }, chevron = true, onClick = { enterModeOpen = true })
-                if (enterModeOpen) app.ocmobile.ui.components.PickerFrame("Enter key", { enterModeOpen = false }, skipHalf = false) {
-                    listOf(EnterKeyMode.Physical, EnterKeyMode.Always, EnterKeyMode.Never).forEach { mode ->
-                        app.ocmobile.ui.components.PickRow(enterModeName.getValue(mode), { prefs.enterKeyModeValue = mode.prefValue(); enterModeOpen = false }, selected = mode == enterMode)
-                    }
-                    Txt("Shift+Enter adds a new line with a physical keyboard.", Modifier.padding(horizontal = 24.dp, vertical = 16.dp), size = 14.sp, color = c.textDim, lineHeight = 20.sp)
-                }
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }

@@ -82,7 +82,7 @@ object AppControl {
             switch("reply_speed", "Reply speed", "Layout", { p.speedShow }) { p.speedShow = it },
             switch("compact_menu", "Compact rows", "Side menu", { p.drawerCompact }) { p.drawerCompact = it },
             choice("language", "Language", "Settings", listOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)", "id" to "Bahasa Indonesia", "zh" to "简体中文") + I18n.custom.toList(), { p.language }) { p.language = it; I18n.lang = it }, // i18n-ignore
-            choice("enter_key", "Enter key", "Settings", listOf("physical" to "Send on physical keyboard", "always" to "Always send", "never" to "Always new line"), { p.enterKeyModeValue }) { p.enterKeyModeValue = it },
+            choice("enter_key", "Enter key", "Layout", listOf("physical" to "Send on physical keyboard", "always" to "Always send", "never" to "Always new line"), { p.enterKeyModeValue }) { p.enterKeyModeValue = it },
             switch("lock_screen_progress", "Progress on lock screen", "Settings", { p.liveNotify }) { p.liveNotify = it },
             switch("vibration", "Vibration", "Settings", { p.haptics }) { p.haptics = it },
             switch("memory", "Use memory", "Memory", { p.memoryEnabled }) { p.memoryEnabled = it; Memory.sync() },

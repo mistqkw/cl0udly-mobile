@@ -55,6 +55,14 @@ class AppControlTest {
         assertEquals(null, AppControl.setting("server_password"))
     }
 
+    @Test fun enterKeyLivesInLayout() {
+        assertEquals("enter_key", AppControl.setting("Enter key")?.id)
+        assertEquals("Layout", AppControl.setting("Enter key")?.place)
+        assertEquals("Layout", AppControl.place("Layout"))
+        assertTrue("enter key" in spots.first { it.title == "Layout" }.words)
+        assertFalse("enter key" in spots.first { it.title == "Settings" }.words)
+    }
+
     @Test fun changesWhatWasAsked() {
         change("text_size", "Large"); assertEquals("large", Graph.prefs.textSize)
         change("amoled", "true"); assertTrue(Graph.prefs.amoled)

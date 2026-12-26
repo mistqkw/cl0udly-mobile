@@ -2283,7 +2283,7 @@ Hold a file in Files, pick more, then delete or share them together	Tahan sebuah
 Restart a bot	Mulai ulang bot
 One button in Integrations, and the agent restarts it itself after changing its code	Satu tombol di Integrasi, dan agen memulai ulang sendiri setelah mengubah kodenya
 Enter sends	Enter mengirim
-With a keyboard connected. Settings, Enter key changes it	Saat keyboard terhubung. Ubah di Pengaturan, Tombol Enter
+With a keyboard connected. Enter key in Settings → Appearance → Layout changes it	Saat keyboard terhubung. Tombol Enter di Pengaturan → Tampilan → Tata letak mengubahnya
 The server restarting while it was busy, Stop that took seconds, signing in to OpenCode that never finished, long commands cut off after two minutes, Storage counting for minutes, a crash in the memory graph	Server mulai ulang saat sibuk, Stop yang butuh beberapa detik, masuk ke OpenCode yang tak kunjung selesai, perintah lama terputus setelah dua menit, Penyimpanan menghitung bermenit-menit, crash di graf memori
 Attached	Terlampir
 A scheduled task didn't run	Tugas terjadwal tidak berjalan
