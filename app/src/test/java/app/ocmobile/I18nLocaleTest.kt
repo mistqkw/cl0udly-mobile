@@ -16,4 +16,8 @@ class I18nLocaleTest {
     @Test fun portugueseSupported() {
         assertTrue("pt" in I18n.supported)
     }
+
+    @Test fun spanishSupported() {
+        assertTrue("es" in I18n.supported)
+    }
 }

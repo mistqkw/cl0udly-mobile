@@ -5,17 +5,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * English, Russian, Brazilian Portuguese and Indonesian. The app is written in English; in another language every text
+ * English, Russian, Brazilian Portuguese, Indonesian, Simplified Chinese and Spanish. The app is written in English; in another language every text
  * shown through [t] is looked up in i18n/<code>.tsv (English, tab, translation), and phrases with numbers
  * or names in them go through patterns in i18n/<code>.patterns.tsv (regex, tab, replacement). A text
  * without a translation stays English; tools/i18n_check.py lists those. The computer has the same.
  */
 object I18n {
-    /** "system", "en", "ru", "pt", "id" or "zh". Changing it repaints every text at once. */
+    /** "system", "en", "ru", "pt", "id", "zh" or "es". Changing it repaints every text at once. */
     var lang by mutableStateOf("system")
 
     /** The languages that come with the app besides English. */
-    val builtin = listOf("ru", "pt", "id", "zh")
+    val builtin = listOf("ru", "pt", "id", "zh", "es")
 
     /** Languages made in a chat (LangMaker): code → its name in itself. */
     var custom by mutableStateOf<Map<String, String>>(emptyMap())

@@ -1,0 +1,222 @@
+Average (.+) tok/s, first token in (.+) s	Promedio de $1 tok/s, primer token en $2 s
+Average (.+) tok/s	Promedio de $1 tok/s
+about (.+) tok/s	cerca de $1 tok/s
+(.+) tok/s, first token in (.+) s	$1 tok/s, primer token en $2 s
+Read (.+)	Leyó $1
+Edited (.+)	Editó $1
+Wrote (.+)	Escribió $1
+Searched for (.+)	Buscó $1
+Opened (.+)	Abrió $1
+Frees up in (.+)	Se libera en $1
+(\d+(?:[.,]\d)?) (MB|GB), (\d+(?:[.,]\d)?) (MB|GB) can be freed	$1 $2, se pueden liberar $3 $4
+Free (\d+(?:[.,]\d)?) (MB|GB)	Liberar $1 $2
+Today ≈ (.+)	Hoy ≈ $1
+14 days ≈ (.+)	14 días ≈ $1
+≈ (\S+) of (\S+)	≈ $1 de $2
+Limits from (\S+), updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Límites de $1, actualizados ahora mismo. Los costos de abajo son precios de lista de $2 respuesta(s) vista(s) aquí, cerca de $3 en 30 días.
+Limits from (\S+), updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Límites de $1, actualizados hace $2 min. Los costos de abajo son precios de lista de $3 respuesta(s) vista(s) aquí, cerca de $4 en 30 días.
+Limits estimated on this device\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	Límites estimados en este dispositivo. Los costos de abajo son precios de lista de $1 respuesta(s) vista(s) aquí, cerca de $2 en 30 días.
+Imported (\d+) notes into memory	Importó $1 nota(s) a la memoria
+Saved to (.+)	Guardado en $1
+Couldn't import: (.+)	No se pudo importar: $1
+Couldn't save: (.+)	No se pudo guardar: $1
+Updated to v(.+)	Actualizado a v$1
+(v\S+) is out	Ya salió $1
+(\d+) helpers?	$1 ayudante(s)
+(\d+) on	$1 activado(s)
+(\d+) facts on (\d+) shelves	$1 dato(s) en $2 estante(s)
+(.+), too much for every chat: chats get a map of it, and OpenCode opens the shelves it needs	$1, demasiado para cada chat: los chats reciben un mapa de eso, y OpenCode abre los estantes que necesita.
+(.+), loaded into every chat, so OpenCode answers without opening files	$1, cargado en cada chat, así OpenCode responde sin abrir archivos.
+level (\d+), best (\d+)	nivel $1, récord $2
+best (\d+)(.*)	récord $1$2
+rally (\d+)	rally $1
+Working on (\d+) chats?	Trabajando en $1 chat(s)
+Yes! (\d+) in a row	¡Sí! $1 seguidos
+Oops\. That was (\d+)\. Tap to try again\.	Uy. Era $1. Toca para intentarlo de nuevo.
+(\d+) min	$1 min
+(\d+) hr (\d+) min	$1 h $2 min
+(\d+) d (\d+) hr	$1 d $2 h
+Go on with (.+)	Seguir con $1
+Version (.+)	Versión $1
+OpenCode (\S+) is kept	Se mantiene OpenCode $1
+OpenCode updated to (.+)	OpenCode actualizado a $1
+Downloading OpenCode (\S+)…	Descargando OpenCode $1…
+OpenCode (\S+) is waiting for the chats to finish	OpenCode $1 está esperando a que terminen los chats.
+Testing OpenCode (\S+)…	Probando OpenCode $1…
+Switching to OpenCode (\S+)…	Cambiando a OpenCode $1…
+Going back to OpenCode (\S+)…	Volviendo a OpenCode $1…
+OpenCode (\S+) stays off: (.+)	OpenCode $1 sigue desactivado: $2
+OpenCode (\S+) did not start, back on the previous one: (.+)	OpenCode $1 no inició, de vuelta al anterior: $2
+Could not update OpenCode: (.+)	No se pudo actualizar OpenCode: $1
+Could not go back: (.+)	No se pudo volver: $1
+it reports version (.+)	informa la versión $1
+its API changed \(the app speaks OpenCode (.+)\)	su API cambió (la app habla OpenCode $1)
+the server did not answer(.*)	el servidor no respondió$1
+(\d+)% of the 5-hour limit is used\. Free models keep working when it runs out\.	Se usó el $1% del límite de 5 horas. Los modelos gratuitos siguen funcionando cuando se acabe.
+(\d+)% of the weekly limit is used\. Free models keep working when it runs out\.	Se usó el $1% del límite semanal. Los modelos gratuitos siguen funcionando cuando se acabe.
+(\d+)% of the monthly limit is used\. Free models keep working when it runs out\.	Se usó el $1% del límite mensual. Los modelos gratuitos siguen funcionando cuando se acabe.
+Today (.+)	Hoy $1
+14 days (.+)	14 días $1
+Last 14 days (.+)	Últimos 14 días $1
+Last 14 days ≈ (.+)	Últimos 14 días ≈ $1
+Limits from opencode\.ai, the same as opencode\.ai/console, updated just now\. Costs by day and model are list prices, estimated\.	Límites de opencode.ai, los mismos que opencode.ai/console, actualizados ahora mismo. Los costos por día y modelo son precios de lista, estimados.
+Limits from opencode\.ai, the same as opencode\.ai/console, updated (\d+) min ago\. Costs by day and model are list prices, estimated\.	Límites de opencode.ai, los mismos que opencode.ai/console, actualizados hace $1 min. Los costos por día y modelo son precios de lista, estimados.
+(\d+) lines	$1 línea(s)
+(\d+) pages	$1 página(s)
+(.+) connected	$1 conectado
+(.+) asks	$1 pregunta
+(\d+) chats deleted	$1 chat(s) eliminado(s)
+Next attempt in (\d+) h (\d+) min	Próximo intento en $1 h $2 min
+Next attempt in (\d+) min	Próximo intento en $1 min
+Next attempt in (\d+) s	Próximo intento en $1 s
+You have v(\S+)\. GitHub didn't answer, so it's not known yet if there is a newer one\.	Tienes v$1. GitHub no respondió, así que aún no se sabe si hay una más nueva.
+Show hidden providers \((\d+)\)	Mostrar proveedores ocultos ($1)
+Plan (\d+)/(\d+)	Plan $1/$2
+Server answered (\d+)	El servidor respondió $1
+(.+)'s free limit is used up, switched to (.+)	Se acabó el límite gratuito de $1, cambié a $2
+The server answered (\d+): ([\s\S]*)	El servidor respondió $1: $2
+Pollinations no longer works without a key\. Switched to (.+)\.	Pollinations ya no funciona sin clave. Cambié a $1.
+Pollinations no longer works without a key\. Pick another model\.	Pollinations ya no funciona sin clave. Elige otro modelo.
+Could not install git and gh:\n([\s\S]*)	No se pudo instalar git y gh:\n$1
+gh did not accept the sign-in:\n([\s\S]*)	gh no aceptó el inicio de sesión:\n$1
+GitHub said (\d+)	GitHub respondió $1
+unknown function (.+)	función desconocida $1
+No change data for (.+)	Sin datos de cambios para $1
+(\d+) messages? after it will be deleted from the chat\.	Mensajes posteriores que se eliminarán del chat: $1.
+Files the agent changed from there go back to how they were: (.+) and (\d+) more\. Your own edits to them since then are lost too\.	Los archivos que el agente cambió desde ahí vuelven a como estaban: $1 y $2 más. Tus propias ediciones en ellos desde entonces también se pierden.
+Files the agent changed from there go back to how they were: (.+)\. Your own edits to them since then are lost too\.	Los archivos que el agente cambió desde ahí vuelven a como estaban: $1. Tus propias ediciones en ellos desde entonces también se pierden.
+(\d+) commands? it ran can't be undone \(installs, git push, deleted files outside the project stay as they are\): (.+)	$1 comando(s) que ejecutó no se puede(n) deshacer (instalaciones, git push, archivos eliminados fuera del proyecto quedan como están): $2
+Scheduled task failed: (.+)	La tarea programada falló: $1
+A skill named (.+) already exists	Ya existe una habilidad llamada $1
+Could not sync with (.+?): (.+)	No se pudo sincronizar con $1: $2
+Up to date with (.+)	Al día con $1
+Synced (\d+) chats with (.+)	Se sincronizaron $1 chat(s) con $2
+paid: \$(\S+) in, \$(\S+) out per 1M tokens	de pago: US\$ $1 de entrada, US\$ $2 de salida por 1M de tokens
+GitHub answered HTTP (\d+)	GitHub respondió HTTP $1
+Download (.+): HTTP (\d+)	Descarga de $1: HTTP $2
+Checksum mismatch for (.+?): (.+)	La suma de verificación de $1 no coincide: $2
+Could not rename (.+)	No se pudo renombrar $1
+Could not start proot: (.*)	No se pudo iniciar proot: $1
+Server stopped \(code (-?\d+)\)\. Restarting…	El servidor se detuvo (código $1). Reiniciando…
+Downloading OpenCode (\S+)	Descargando OpenCode $1
+Connect to (.+)\?	¿Conectarse a $1?
+Connected to (.+)	Conectado a $1
+Reconnecting to (.+)…	Reconectando a $1…
+(\d+) tasks were interrupted	Se interrumpieron $1 tarea(s)
+Interrupted: (.+)	Interrumpida: $1
+Show all (\d+) lines	Mostrar las $1 líneas
+(\d+)k ctx	$1k ctx
+(\d+)k context	contexto de $1k
+(\d+)M context	contexto de $1M
+Profile: (.+)	Perfil: $1
+Speech recognition stopped \(error (-?\d+)\)	El reconocimiento de voz se detuvo (error $1)
+The computer sent nothing for (.+)	La computadora no envió nada para $1
+Can't open (.+)	No se puede abrir $1
+This PDF can't be opened: (.*)	No se puede abrir este PDF: $1
+Page (\d+)	Página $1
+No app can open (.+)	Ninguna app puede abrir $1
+Can't play (.+)	No se puede reproducir $1
+Video, (.+)	Video, $1
+Image, (.+)	Imagen, $1
+(.+), on the computer	$1, en la computadora
+Ask (.+) for help\?	¿Pedir ayuda a $1?
+Hi, (.+)\.	Hola, $1.
+  (\d+)s, stop to interrupt	  $1 s, detén para interrumpir
+No skill named /(.*)	No hay ninguna habilidad llamada /$1
+Team, (\d+) working of (\d+)	Equipo, $1 de $2 trabajando
+Team, (\d+) done	Equipo, $1 terminado(s)
+v(\S+) is the newest version on GitHub\.	v$1 es la versión más nueva en GitHub.
+Downloading… (\d+)%	Descargando… $1%
+Downloading… (\d+)%, (\d+) MB	Descargando… $1%, $2 MB
+Plan usage limits, (.+)	Límites de uso del plan, $1
+Resets at (.+)	Se reinicia a las $1
+Resets (.+)	Se reinicia $1
+(\d+) from you, (\d+) from OpenCode	$1 tuyo(s), $2 de OpenCode
+≈ (\S+), (\S+) of 5h	≈ $1, $2 de 5 h
+Skipped\. It won't open (.+) again in this search\.	Omitido. No volverá a abrir $1 en esta búsqueda.
+Searching: (.+)	Buscando: $1
+Searched: (.+)	Buscó: $1
+Opening (.+)	Abriendo $1
+Read: (.+)	Leyó: $1
+(\d+)k tokens	$1k tokens
+A long search uses a lot of tokens\. Your limits now: (.+), (\d+) sites, (.+)\.	Una búsqueda larga usa muchos tokens. Tus límites ahora: $1, $2 sitio(s), $3.
+File not found: (.+)	Archivo no encontrado: $1
+Undo changes to (.+)\?	¿Deshacer los cambios en $1?
+Can't reach (.+)\. Check that it is on and that opencode serve is running\.	No se puede llegar a $1. Revisa que esté encendido y que opencode serve esté en ejecución.
+Last time now ago	Última vez: ahora
+Last time (\S+) ago	Última vez: hace $1
+Sign in with (.+) in your browser	Inicia sesión con $1 en tu navegador
+1\. Sign in on (.+)\.\n2\. Create an API key if you have none\.\n3\. Tap the key's copy button and come back: the app picks it up on its own\.	1. Inicia sesión en $1.\n2. Crea una clave de API si no tienes ninguna.\n3. Toca el botón para copiar la clave y vuelve: la app la recoge sola.
+(.+) added: (\d+) models in the model menu	$1 agregado: $2 modelo(s) en el menú de modelos
+Couldn't reach (.+)	No se pudo llegar a $1
+Use the (.+) icon	Usa el ícono de $1
+You: (.+)	Tú: $1
+(\d+) to push	$1 por enviar
+(\d+) to pull	$1 por descargar
+Continue with (.+)	Continuar con $1
+Petted (\d+) times?, best rally (\d+)	Caricias: $1, mejor rally: $2
+Project notes, (\d+)	Notas del proyecto, $1
+Add a fact to (.+)	Agregar un dato a “$1”
+YOU, (.+)	TÚ, $1
+(cl0udly|OpenCode) can make mistakes\. Check important changes\.	$1 puede cometer errores. Revisa los cambios importantes.
+Patch, (\d+) files	Patch, $1 archivo(s)
+Profile (.+) is on	Perfil $1 activado
+Running, OpenCode (\S+)	En ejecución, OpenCode $1
+✗ Failed \(exit (-?\d+)\)	✗ Falló (salida $1)
+(.+) is out. Tap to install	Ya salió $1. Toca para instalar
+Downloading (\d+)%	Descargando $1%
+From releases of (.+)	De las releases de $1
+Setting up OpenCode, (.+)	Configurando OpenCode, $1
+(\d+) models, pay as you go	$1 modelo(s), pago por uso
+(\d+) models, with the Go plan	$1 modelo(s), con el plan Go
+Status: (.+)	Estado: $1
+([\s\S]+)\n\nIs the dev server still running\? Ask OpenCode to start it again\.	$1\n\n¿El servidor de desarrollo sigue en ejecución? Pide a OpenCode que lo inicie de nuevo.
+Live, reloaded (\d+)×	En vivo, se recargó $1×
+(\d+) days ago	hace $1 día(s)
+Your team, (\d+) helpers	Tu equipo, $1 ayudante(s)
+Automatic, up to (\d+) helpers	Automático, hasta $1 ayudante(s)
+(\d+) skills, type / in a chat	$1 habilidad(es), escribe / en un chat
+The last (\d+)	Los últimos $1
+Added (.+)	Agregado: $1
+Saved /(.+)	Guardado: /$1
+Plus (\d+) more files in (.+)	Más $1 archivo(s) en $2
+Delete /(.+)\?	¿Eliminar /$1?
+Create a skill: (.+)	Crear una habilidad: $1
+at (\d{1,2}:\d{2}(?: [AP]M)?)	a las $1
+Show hidden models \((\d+)\)	Mostrar modelos ocultos ($1)
+Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Mostrar en el menú de modelos: marca los que tu clave puede usar ($1 de $2)
+Clear undo history \((.+)\)	Borrar el historial de deshacer ($1)
+(.+), from (\S+)	$1, de $2
+(.+), estimated	$1, estimado
+(.+), no limits to show	$1, sin límites para mostrar
+asked (\d+) helpers	pidió ayuda a $1 ayudante(s)
+ran (\d+) commands	ejecutó $1 comando(s)
+read (\d+) files	leyó $1 archivo(s)
+edited (\d+) files	editó $1 archivo(s)
+searched (\d+) times	hizo $1 búsqueda(s)
+browsed (\d+) pages	navegó $1 página(s)
+used (\d+) tools	usó $1 herramienta(s)
+(\d+) failed	$1 fallido(s)
+(\d+) replies	$1 respuesta(s)
+(\S+) tokens	$1 tokens
+(\d+)m	$1 min
+(\d+)h	$1 h
+(\d+)d	$1 d
+(\d+) shelves	$1 estante(s)
+Connected, (\d+) tools	Conectado, $1 herramienta(s)
+Saved (.+) to Download/OpenCode	Guardado $1 en Download/OpenCode
+Already saved: (.+)	Ya guardado: $1
+(\d+) models	$1 modelo(s)
+(\d+) selected	$1 seleccionado(s)
+Delete (\d+) items\?	¿Eliminar $1 elemento(s)?
+created (\d+) files	creó $1 archivo(s)
+(\d+) s	$1 s
+loaded (\d+) skills	cargó $1 habilidad(es)
+Thought for (\d+) s	Pensó durante $1 s
+Exit code (-?\d+)	Código de salida $1
+Preview (.+\..+)	Vista previa de $1
+Open (localhost:\d+)	Abrir $1
+The model isn't answering, switched to (.+)	El modelo no responde, cambié a $1
+Updates every (\d+) h	Se actualiza cada $1 h
+Updates every (\d+) min	Se actualiza cada $1 min
+Widgets in the pack: (\d+)	Widgets en el paquete: $1

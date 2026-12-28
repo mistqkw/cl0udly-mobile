@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small">Pequeño</string>
+    <string name="widget_wide">Ancho</string>
+    <string name="widget_large">Grande</string>
+    <string name="widget_setup">Ajustes del widget</string>
+    <string name="widget_about">Un widget hecho por el agente. Dile a cl0udly lo que quieres ver.</string>
+</resources>

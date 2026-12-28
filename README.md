@@ -92,7 +92,7 @@ The project's site: [almost.ink/en/download/cl0udly](https://almost.ink/en/downl
 
 **The cloud.** A small pixel cloud lives in the app: it acts out what the agent is doing, reacts to taps and petting, dresses up for holidays and has its own room with games. The new look is calm and paper-colored in light and dark; the old night sky with pixel clouds is still in Settings, along with other looks.
 
-**Languages.** English, Russian and Brazilian Portuguese.
+**Languages.** English, Russian, Brazilian Portuguese, Indonesian, Simplified Chinese and Spanish.
 
 ## How it works
 
