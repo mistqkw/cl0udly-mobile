@@ -2596,3 +2596,23 @@ With Shizuku on, let it run commands and use the screen without a question each 
 Four new mini games	Empat mini game baru
 Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	Tangkap hujan, ular awan, awan terbang, dan empat sebaris, di Permainan mini
 A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	Pesan yang dikirim ulang tidak lagi muncul dua kali, model gratis yang diam diganti setelah 45 detik, dan teks panjang tidak lagi mendorong tombol keluar dari jendela
+Wallet	Dompet
+Watch your crypto, receive only	Pantau kripto Anda, hanya menerima
+Watch-only: add a public address to follow its balance and receive. Never enter a seed phrase or private key — this wallet cannot send funds.	Hanya pantau: tambahkan alamat publik untuk mengikuti saldo dan menerima. Jangan pernah memasukkan frasa benih atau kunci privat — dompet ini tidak bisa mengirim dana.
+Add address	Tambah alamat
+No addresses yet	Belum ada alamat
+Add a Solana, Bitcoin or Ethereum address and cl0udly will watch its balance for you.	Tambahkan alamat Solana, Bitcoin, atau Ethereum dan cl0udly akan memantau saldonya untuk Anda.
+Total	Total
+Couldn't load prices	Gagal memuat harga
+Couldn't load the balance	Gagal memuat saldo
+Block explorer	Penjelajah blok
+Public address	Alamat publik
+Label (optional)	Label (opsional)
+Never enter a seed phrase or private key. Only a public address goes here.	Jangan pernah memasukkan frasa benih atau kunci privat. Di sini hanya alamat publik.
+This address is already in the wallet	Alamat ini sudah ada di dompet
+That doesn't look like a %s address	Itu sepertinya bukan alamat %s
+Watch-only: cl0udly follows the balance and helps you receive. It cannot send funds.	Hanya pantau: cl0udly mengikuti saldo dan membantu Anda menerima. Ia tidak bisa mengirim dana.
+Remove address?	Hapus alamat?
+Solana	Solana
+Bitcoin	Bitcoin
+Ethereum	Ethereum

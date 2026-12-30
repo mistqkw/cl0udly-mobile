@@ -2596,3 +2596,23 @@ With Shizuku on, let it run commands and use the screen without a question each 
 Four new mini games	四个新小游戏
 Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	接雨滴、云朵贪吃蛇、飞翔的云和四子棋，都在“小游戏”里
 A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	重新发送的消息不再重复显示，没有回应的免费模型会在 45 秒后更换，长文本也不再把按钮挤出窗口
+Wallet	钱包
+Watch your crypto, receive only	查看你的加密货币，仅接收
+Watch-only: add a public address to follow its balance and receive. Never enter a seed phrase or private key — this wallet cannot send funds.	仅查看：添加公开地址即可跟踪余额并接收。切勿输入助记词或私钥——此钱包无法发送资金。
+Add address	添加地址
+No addresses yet	暂无地址
+Add a Solana, Bitcoin or Ethereum address and cl0udly will watch its balance for you.	添加 Solana、Bitcoin 或 Ethereum 地址，cl0udly 会为你跟踪其余额。
+Total	总计
+Couldn't load prices	无法加载价格
+Couldn't load the balance	无法加载余额
+Block explorer	区块浏览器
+Public address	公开地址
+Label (optional)	标签（可选）
+Never enter a seed phrase or private key. Only a public address goes here.	切勿输入助记词或私钥。这里只能填写公开地址。
+This address is already in the wallet	此地址已在钱包中
+That doesn't look like a %s address	这看起来不像 %s 地址
+Watch-only: cl0udly follows the balance and helps you receive. It cannot send funds.	仅查看：cl0udly 跟踪余额并帮助你接收，无法发送资金。
+Remove address?	移除地址？
+Solana	Solana
+Bitcoin	Bitcoin
+Ethereum	Ethereum

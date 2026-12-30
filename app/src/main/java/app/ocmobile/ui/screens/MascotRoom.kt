@@ -122,7 +122,7 @@ fun MascotRoom(nav: Nav) {
                 "connect4" -> ConnectFour()
                 "chess" -> ChessScreen()
                 "chess-history" -> ChessScreen("history")
-                else -> Room { game = it }
+                else -> Room(onPlay = { game = it }, onWallet = { nav.push(app.ocmobile.ui.Route.Wallet) })
             } }
         }
     }
@@ -133,7 +133,7 @@ fun MascotRoom(nav: Nav) {
  * ping-pong with the cloud under it.
  */
 @Composable
-private fun Room(onPlay: (String) -> Unit) {
+private fun Room(onPlay: (String) -> Unit, onWallet: () -> Unit) {
     val c = Oc.c
     var line by remember { mutableStateOf(CloudTalk.hello.random()) }
     var said by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -179,6 +179,12 @@ private fun Room(onPlay: (String) -> Unit) {
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
             Txt(I18n.t("Petted %d times, best ping-pong rally %s").format(pets, Graph.prefs.pongBest), size = 12.sp, color = c.textDim, raw = true, modifier = Modifier.padding(14.dp))
+        }
+        Spacer(Modifier.height(14.dp))
+
+        // under the games, the wallet: watch-only crypto addresses the cloud keeps an eye on
+        Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp))) {
+            MoreRow("Wallet", "Watch your crypto, receive only", onWallet) { WalletPreview() }
         }
     }
 }

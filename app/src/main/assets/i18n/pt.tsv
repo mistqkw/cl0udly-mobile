@@ -2596,3 +2596,23 @@ With Shizuku on, let it run commands and use the screen without a question each 
 Four new mini games	Quatro novos minijogos
 Rain catch, Cloud snake, Flying cloud and Four in a row, in Mini game	Pegue a chuva, Cobrinha da nuvem, Nuvem voadora e quatro em linha, em Minijogos
 A message sent again no longer shows twice, a silent free model is swapped after 45 seconds, and long text no longer pushes the buttons out of a window	Uma mensagem reenviada não aparece mais duas vezes, um modelo gratuito que não responde é trocado após 45 segundos, e textos longos não empurram mais os botões para fora da janela
+Wallet	Carteira
+Watch your crypto, receive only	Acompanhe seu cripto, só receber
+Watch-only: add a public address to follow its balance and receive. Never enter a seed phrase or private key — this wallet cannot send funds.	Somente leitura: adicione um endereço público para acompanhar o saldo e receber. Nunca digite uma frase semente ou chave privada — esta carteira não envia fundos.
+Add address	Adicionar endereço
+No addresses yet	Nenhum endereço ainda
+Add a Solana, Bitcoin or Ethereum address and cl0udly will watch its balance for you.	Adicione um endereço Solana, Bitcoin ou Ethereum e o cl0udly acompanha o saldo para você.
+Total	Total
+Couldn't load prices	Não foi possível carregar os preços
+Couldn't load the balance	Não foi possível carregar o saldo
+Block explorer	Explorador de blocos
+Public address	Endereço público
+Label (optional)	Rótulo (opcional)
+Never enter a seed phrase or private key. Only a public address goes here.	Nunca digite uma frase semente ou chave privada. Aqui vai só um endereço público.
+This address is already in the wallet	Este endereço já está na carteira
+That doesn't look like a %s address	Isso não parece um endereço %s
+Watch-only: cl0udly follows the balance and helps you receive. It cannot send funds.	Somente leitura: o cl0udly acompanha o saldo e ajuda você a receber. Ele não envia fundos.
+Remove address?	Remover endereço?
+Solana	Solana
+Bitcoin	Bitcoin
+Ethereum	Ethereum

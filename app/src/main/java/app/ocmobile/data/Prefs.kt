@@ -198,6 +198,7 @@ class Prefs(ctx: Context) {
     var snakeBest by str("snake_best", "0")            // best cloud snake score
     var flyBest by str("fly_best", "0")                // best flying cloud score
     var connectWins by str("connect_wins", "0")        // connect four games won against the cloud
+    var walletAddresses by str("wallet_addresses", "[]") // watch-only crypto addresses, JSON: [{chain, address, label}]; public addresses only, never keys
     var chessGame by str("chess_game", "")            // the chess game in progress with its settings, as JSON
     var navStack by str("nav_stack", "")               // time|screens: bring the user back where they were
     var teamMode by str("team_mode", "off")             // off | manual | auto
