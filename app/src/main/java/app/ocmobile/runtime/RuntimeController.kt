@@ -270,6 +270,7 @@ class RuntimeController(
             PhoneBridge.seedConfig()
             var cameUp = false
             medic.starting()
+            PhoneFiles.serverStarting()
             val said = java.util.Collections.synchronizedList(ArrayList<String>())
             val cmd = proot.build(
                 listOf(OC_BIN, "serve", "--hostname", "127.0.0.1", "--port", prefs.serverPort),

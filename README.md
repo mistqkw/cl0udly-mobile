@@ -3,23 +3,20 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/release.svg" alt="Latest release"></a>
-  <a href="../../releases"><img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/downloads.svg" alt="Downloads"></a>
-  <a href="../../stargazers"><img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/stars.svg" alt="Stars"></a>
-  <img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/android.svg" alt="Android 8+">
-  <a href="LICENSE"><img src="https://raw.githubusercontent.com/mistqkw/cl0udly-mobile/badges/license.svg" alt="GPL-3.0 license"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/mistqkw/cl0udly-mobile?include_prereleases&display_name=release&style=flat-square&labelColor=141413&label=release&color=4a7dfb" alt="Latest release"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/downloads/mistqkw/cl0udly-mobile/total?style=flat-square&labelColor=141413&label=downloads&color=3fb98b" alt="Downloads"></a>
+  <a href="../../stargazers"><img src="https://img.shields.io/github/stars/mistqkw/cl0udly-mobile?style=flat-square&labelColor=141413&label=stars&color=e0a33a" alt="Stars"></a>
+  <img src="https://img.shields.io/badge/Android-8%2B-F0EEE6?style=flat-square&labelColor=141413" alt="Android 8+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-F0EEE6?style=flat-square&labelColor=141413" alt="GPL-3.0 license"></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>Download</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://almost.ink/en/download/cl0udly"><b>Website</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://almost.ink/en"><b>almost</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/mistqkw/cl0udly-desktop"><b>Computer version</b></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="../../issues/new"><b>Report a bug</b></a>
+  <a href="../../releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/buttons/download-dark.svg"><img src="docs/readme/buttons/download-light.svg" height="40" alt="Download"></picture></a>
+  <a href="https://github.com/mistqkw/cl0udly-desktop"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/buttons/computer-dark.svg"><img src="docs/readme/buttons/computer-light.svg" height="40" alt="Computer version"></picture></a>
+  <a href="https://almost.ink/en/download/cl0udly"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/buttons/website-dark.svg"><img src="docs/readme/buttons/website-light.svg" height="40" alt="Website"></picture></a>
+  <a href="../../issues/new"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/buttons/bug-dark.svg"><img src="docs/readme/buttons/bug-light.svg" height="40" alt="Report a bug"></picture></a>
+  <a href="https://github.com/sponsors/mistqkw"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/buttons/support-dark.svg"><img src="docs/readme/buttons/support-light.svg" height="40" alt="Support"></picture></a>
+  <a href="https://almost.ink/en"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/buttons/almost-dark.svg"><img src="docs/readme/buttons/almost-light.svg" height="40" alt="almost"></picture></a>
 </p>
 
 cl0udly runs a full OpenCode server on your Android phone. It unpacks Ubuntu 24.04 in proot (no root), starts `opencode serve` on the phone and gives it an app built for a touch screen. The agent writes and runs code, builds sites you can open right away, answers with charts and pictures, and can act on the phone itself. You don't need a computer, but you can connect to OpenCode on one too.
@@ -34,14 +31,15 @@ cl0udly runs a full OpenCode server on your Android phone. It unpacks Ubuntu 24.
 
 <p align="center">
   <img src="docs/readme/home.webp" width="24%" alt="Home with the cloud">
-  <img src="docs/readme/chat-plot.webp" width="24%" alt="A reply with a graph">
-  <img src="docs/readme/usage.webp" width="24%" alt="Usage and context">
-  <img src="docs/readme/providers.webp" width="24%" alt="Providers">
+  <img src="docs/readme/chat-orchestra.webp" width="24%" alt="A big task: who worked on it and when">
+  <img src="docs/readme/orchestra.webp" width="24%" alt="The orchestra: a conductor and its players">
+  <img src="docs/readme/chat-game.webp" width="24%" alt="A game made in the chat">
 </p>
 <p align="center">
-  <img src="docs/readme/settings.webp" width="24%" alt="Settings">
-  <img src="docs/readme/reflect.webp" width="24%" alt="Reflect">
-  <img src="docs/readme/devices.webp" width="24%" alt="Remote devices">
+  <img src="docs/readme/chat-plot.webp" width="24%" alt="A reply with a graph">
+  <img src="docs/readme/phone.webp" width="24%" alt="What the agent may do on the phone">
+  <img src="docs/readme/menu.webp" width="24%" alt="The menu with chats">
+  <img src="docs/readme/chess.webp" width="24%" alt="Chess with the cloud while the agent works">
 </p>
 
 ## Download
@@ -64,13 +62,13 @@ The project's site: [almost.ink/en/download/cl0udly](https://almost.ink/en/downl
 
 **Charts and pictures.** Ask for a graph of your numbers or a drawing: line, bar and pie charts, math plots and SVG pictures are drawn right in the reply, with a small animation while they're being written.
 
-**It uses the phone.** With the free Shizuku app the agent can run commands with the rights of ADB, read the screen and tap in other apps. Off by default; you allow every command that changes something, and the screen for one task at a time.
+**It uses the phone.** With the free Shizuku app the agent can run commands with the rights of ADB, read the screen and tap in other apps. Off by default; you allow every command that changes something, and the screen for one task at a time. If you don't want the questions, there is a switch for that. Your downloads, photos and documents can be opened to it too, with Android's own permission.
 
 **Pictures.** Ask for a photo, a logo or a wallpaper: Pollinations draws them for free, or your own Google, OpenAI or OpenRouter key does.
 
 **Artifacts.** Files the agent writes collect in one place. Pages and pictures run as soon as you open them; the code, full screen, the browser, Share and Downloads are in the menu. Sites the agent builds open in a live preview that reloads on every edit.
 
-**A team of agents.** Helpers with their own name, role and model work in parallel as OpenCode subagents, and the chat shows what each one is doing. Or let the main agent decide how many it needs.
+**An orchestra of agents.** cl0udly conducts and the players work side by side: one looks around, one builds, one checks. Give each a name, a role and a model, or let it pick them. The score in the chat shows who worked, when and for how long.
 
 **Review what changed.** Every command, diff and thought is one tap away, command output shows while it runs, and after a task you keep or undo each edited file.
 
@@ -120,6 +118,10 @@ JDK 21 is required. Release builds are made by GitHub Actions when a `v*` tag is
 Bugs and ideas go to [Issues](../../issues). Translations live in `app/src/main/assets/i18n/` as plain tab-separated files, one per language, so fixing a line is a small pull request. New built-in languages are not added, because the app can make them itself.
 
 This is a beta and there are bugs. It's mostly tested on a Pixel; reports from other phones help a lot.
+
+## Support
+
+cl0udly is free and stays free, with nothing locked for sponsors. If it helps you, you can support it on [GitHub Sponsors](https://github.com/sponsors/mistqkw). Test phones come first: every release is checked on one Pixel.
 
 ## License
 
