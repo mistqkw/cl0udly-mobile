@@ -43,6 +43,7 @@ sealed interface Route {
     data object Integrations : Route
     data object Widgets : Route
     data object Mascot : Route
+    data object Wallet : Route
     data object Reflect : Route
     data object MascotSettings : Route
     data object MegaSettings : Route
@@ -124,6 +125,7 @@ object NavMemory {
         Route.Backup,
         Route.Team,
         Route.Mascot,
+        Route.Wallet,
         Route.MascotSettings,
         Route.MegaSettings,
         Route.Integrations,

@@ -620,6 +620,7 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Integrations -> app.ocmobile.ui.screens.IntegrationsScreen(nav)
         Route.Reflect -> app.ocmobile.ui.screens.ReflectScreen(nav, open)
         Route.Mascot -> app.ocmobile.ui.screens.MascotRoom(nav)
+        Route.Wallet -> app.ocmobile.ui.screens.WalletScreen(nav)
         Route.MascotSettings -> app.ocmobile.ui.screens.MascotSettings(nav)
         Route.MegaSettings -> app.ocmobile.ui.mega.MegaSettingsScreen(nav)
         Route.Layout -> app.ocmobile.ui.screens.LayoutScreen(nav)
